@@ -1,5 +1,9 @@
 name: Build ISO
 on:
+  push:
+    branches:
+      - main
+      - fix/live-installer-security-20261221
   workflow_dispatch:
     inputs:
       edition:
