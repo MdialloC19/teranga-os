@@ -93,6 +93,12 @@ panelVisibility=2
 immutability=1
 PLASMA
 
+# Also provide the same profile through XDG defaults. This covers live users
+# created by live-config as well as users created later by the installer.
+mkdir -p /etc/xdg
+cp /etc/skel/.config/plasma-org.kde.plasma.desktop-appletsrc \
+  /etc/xdg/plasma-org.kde.plasma.desktop-appletsrc
+
 echo "✓ Panel configured (bottom, Windows 11 style)"
 
 # --- 2. Global KDE Configuration (Colors, Fonts, Theme) ---

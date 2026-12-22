@@ -102,6 +102,9 @@ for edition in "${EDITIONS[@]}"; do
     mkdir -p "$lb_dir/config/includes.chroot/usr/share/terangaos/branding"
     cp "$PROJECT_ROOT/assets/branding/logo/logo.png" "$lb_dir/config/includes.chroot/usr/share/terangaos/branding/logo.png"
     cp "$PROJECT_ROOT/assets/branding/wallpapers/dakar-sunset.png" "$lb_dir/config/includes.chroot/usr/share/terangaos/branding/wallpaper-default.png"
+    # Keep the desktop wallpaper at the path consumed by the KDE/ XFCE hooks.
+    mkdir -p "$lb_dir/config/includes.chroot/usr/share/backgrounds/terangaos"
+    cp "$PROJECT_ROOT/assets/branding/wallpapers/dakar-sunset.png" "$lb_dir/config/includes.chroot/usr/share/backgrounds/terangaos/dakar-sunset.png"
     cp "$PROJECT_ROOT/docs/INSTALLATION.md" "$lb_dir/config/includes.binary/INSTALLATION.md"
     mkdir -p "$lb_dir/config/includes.chroot/usr/share/doc/terangaos"
     cp "$PROJECT_ROOT/docs/INSTALLATION.md" "$lb_dir/config/includes.chroot/usr/share/doc/terangaos/INSTALLATION.md"
