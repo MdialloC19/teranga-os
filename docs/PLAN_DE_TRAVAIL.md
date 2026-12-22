@@ -1,6 +1,6 @@
 # Plan de travail TérangaOS
 
-État au 22 décembre 2026. Objectif immédiat : une image Desktop installable et testée en VM, puis une interface personnalisable pour les organisations.
+État au 22 décembre 2026. Objectif immédiat : une image Desktop installable et testée en VM, puis une identité visuelle Téranga personnalisable pour les organisations et un assistant textuel/vocal facultatif.
 
 ## Point de reprise
 
@@ -14,15 +14,18 @@ L'ancienne ISO du 28 avril démarre jusqu'à LightDM, mais les deux connexions e
 | --- | --- | --- |
 | 1 — Image et installation | Reprendre les téléchargements, produire l'ISO et sa somme de contrôle, vérifier le live puis installer | Bureau accessible ; compte personnel utilisable après redémarrage sans ISO ; contrôles du guide réussis |
 | 2 — Qualité du socle | Compléter les tests des modules et l'audit existant ; valider BIOS puis UEFI | Échecs bloquants en CI ; résultats de tests VM conservés ; limites matérielles documentées |
-| 3 — Personnalisation | Définir un profil d'organisation : nom, logo, fond d'écran, favoris et applications | Deux profils distincts construits depuis les mêmes sources ; choix utilisateur préservés après mise à jour |
+| 3 — Identité et personnalisation | Définir la charte Téranga et les profils d'organisation : nom, logo, fond d'écran, favoris et applications | Charte et maquettes relues ; deux profils distincts construits depuis les mêmes sources ; choix utilisateur préservés après mise à jour |
 | 4 — Diffusion et maintenance | Paquet CLI, dépôt APT signé, téléchargements documentés et traductions | Mise à jour testée sur une VM installée ; artefacts identifiables ; procédure de récupération documentée |
+| 5 — Assistant Téranga | Prototyper l'aide textuelle, puis la voix et un modèle conversationnel facultatif | Démonstration sur système installé ; fonctions locales vérifiées hors ligne ; ressources et langues mesurées |
 
 Le jalon 3 commence par le cadrage du format des profils. Le choix du système de gestion de parc et d'identité vient après un premier pilote d'organisation. La base Bookworm et le bureau actuel sont conservés pour terminer le premier essai ; une migration de base nécessite sa propre validation.
+
+La [charte graphique initiale](CHARTE_GRAPHIQUE.md) et le [cadrage de l'assistant](ASSISTANT_IA.md) préparent cette direction. Les maquettes, scénarios et spécifications peuvent avancer en parallèle de la validation du socle. Leurs fonctions ne sont pas encore implémentées et ne bloquent pas une première image de validation sans IA. Les modèles vocaux et conversationnels restent des téléchargements facultatifs séparés de l'ISO.
 
 ## Pendant la connexion limitée
 
 - Conserver le conteneur existant `teranga-build-20261221`, son dossier `/var/tmp/teranga-build` et ses caches. Ne pas utiliser de nettoyage Docker ou de suppression de volume pour reprendre ce travail.
-- Travailler sur la documentation, les brouillons d'issues, le format des profils et les tests locaux.
+- Travailler sur la documentation, les brouillons d'issues, la charte, les scénarios de l'assistant, le format des profils et les tests locaux.
 - Attendre la connexion rapide pour relancer le téléchargement et les essais d'installation. Le pare-feu, AppArmor et les mises à jour devront être observés dans la VM démarrée.
 
 ## Reprise avec une connexion rapide

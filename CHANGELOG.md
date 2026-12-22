@@ -17,6 +17,7 @@ et ce projet adhère au [Versionnage sémantique](https://semver.org/lang/fr/).
 - Tests de régression de la configuration générée ; validation VM requise avant publication.
 - Construction Docker avec image d'outils réutilisable et volume de cache persistant ; intégration réelle à valider.
 - Plan de reprise et brouillons de tickets pour la validation VM, le cache et les profils d'organisation.
+- Cadrage de l'assistant textuel/vocal facultatif et proposition de charte KDE Téranga, avec tickets à préparer ; fonctions non implémentées.
 
 
 ### Ajouté
