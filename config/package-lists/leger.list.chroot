@@ -49,3 +49,6 @@ celluloid
 fonts-noto
 fonts-liberation
 fonts-dejavu
+
+# Also available from the boot menu.
+debian-installer-launcher

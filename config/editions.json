@@ -21,7 +21,7 @@
   {
     "edition": "desktop",
     "name": "TérangaOS Desktop",
-    "description": "Desktop Edition — KDE Plasma 6 for x86_64 PC (2GB+ RAM, full-featured)",
+    "description": "Desktop Edition — KDE Plasma 5.27 for x86_64 PC (2GB+ RAM, full-featured)",
     "base": "debian",
     "codename": "bookworm",
     "arch": "amd64",

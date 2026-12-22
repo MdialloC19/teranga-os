@@ -28,9 +28,9 @@ PASS=0; FAIL=0; WARN=0
 
 [[ "${1:-}" == "--dry-run" ]] && DRY_RUN=true
 
-pass() { log_info "$*";  ((PASS++)); }
-fail() { log_error "$*"; ((FAIL++)); }
-warn() { log_warn "$*";  ((WARN++)); }
+pass() { log_info "$*";  PASS=$((PASS + 1)); }
+fail() { log_error "$*"; FAIL=$((FAIL + 1)); }
+warn() { log_warn "$*";  WARN=$((WARN + 1)); }
 
 require_root() {
     if [[ $EUID -ne 0 ]] && [[ "$DRY_RUN" == false ]]; then
@@ -104,18 +104,25 @@ main() {
     check_file /usr/share/terangaos/branding/logo.png          "TérangaOS Logo"
     check_file /usr/share/terangaos/branding/wallpaper-default.png "Default Wallpaper"
     check_dir  /usr/share/backgrounds/terangaos                 "System Wallpapers"
-    check_file /etc/lightdm/lightdm.conf                        "Config LightDM"
-    check_file /etc/lightdm/lightdm-gtk-greeter.conf            "Config Greeter"
+    if command -v plasmashell >/dev/null; then
+        check_file /etc/sddm.conf.d/10-terangaos.conf "Config SDDM"
+    fi
 
     # ----------------------------------------------------------
-    log_step "3/6 — Xfce Desktop"
-    # ----------------------------------------------------------
-    check_cmd xfce4-session     "Xfce4 Session"
-    check_cmd xfwm4             "Xfce4 Window Manager"
-    check_cmd thunar             "Thunar"
-    check_cmd lightdm            "LightDM"
-    check_dir /usr/share/themes/Fluent-Dark "Fluent-Dark Theme"
-    check_dir /usr/share/icons/Fluent       "Fluent Icons"
+    log_step "3/6 — Desktop"
+    if command -v plasmashell >/dev/null; then
+        check_cmd plasmashell "KDE Plasma"
+        check_cmd kwin_x11 "KWin"
+        check_cmd dolphin "Dolphin"
+        check_cmd sddm "SDDM"
+    elif command -v xfce4-session >/dev/null; then
+        check_cmd xfce4-session "Xfce"
+        check_cmd xfwm4 "Xfwm"
+        check_cmd thunar "Thunar"
+        check_cmd lightdm "LightDM"
+    else
+        warn "No graphical desktop detected (expected for Server)"
+    fi
 
     # ----------------------------------------------------------
     log_step "4/6 — Software Suite"

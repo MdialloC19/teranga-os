@@ -61,7 +61,7 @@ jobs:
         run: |
           cd tools/teranga-cli
           # Cross-compilation pour Raspberry Pi 5 (aarch64)
-          CC=aarch64-linux-gnu-gcc make
+          make CC=aarch64-linux-gnu-gcc
           echo "✓ Cross-compilation ARM64 réussie"
           file teranga
 
@@ -164,3 +164,11 @@ jobs:
 
           echo ""
           echo "✅ Toutes les vérifications OK"
+
+  build-config-regressions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y jq python3 gcc shellcheck
+      - run: make test
+      - run: shellcheck scripts/build-edition.sh scripts/build-in-docker.sh scripts/build.sh scripts/test-build-local.sh

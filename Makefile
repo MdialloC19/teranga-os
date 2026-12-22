@@ -3,13 +3,13 @@
 # Distribution Linux souveraine pour l'Afrique
 # ============================================================
 
-.PHONY: all desktop leger server clean test-qemu help
+.PHONY: all desktop leger server docker-build clean test test-system test-qemu help
 
 # Variables
 BUILD_DIR := build
 OUTPUT_DIR := $(BUILD_DIR)/output
 EDITION ?= desktop
-VERSION := 0.1.0-alpha
+VERSION := 0.1.1-alpha
 
 # Couleurs pour l'affichage
 GREEN  := \033[0;32m
@@ -35,7 +35,7 @@ help: ## Afficher cette aide
 all: desktop leger server ## Construire toutes les éditions
 
 desktop: ## Construire TérangaOS Desktop (KDE Plasma)
-	@echo "$(GREEN)[TérangaOS]$(NC) Construction de l'édition Desktop (KDE Plasma 6)..."
+	@echo "$(GREEN)[TérangaOS]$(NC) Construction de l'édition Desktop (KDE Plasma 5.27)..."
 	@bash scripts/build.sh desktop $(VERSION)
 
 leger: ## Construire TérangaOS Léger (Xfce)
@@ -46,16 +46,16 @@ server: ## Construire TérangaOS Server (CLI)
 	@echo "$(GREEN)[TérangaOS]$(NC) Construction de l'édition Server..."
 	@bash scripts/build.sh server $(VERSION)
 
-kiosk: ## Construire TérangaOS Kiosk (navigateur plein écran)
-	@echo "$(GREEN)[TérangaOS]$(NC) Construction de l'édition Kiosk..."
-	@bash scripts/build.sh kiosk $(VERSION)
+docker-build: ## Construire dans Docker avec cache persistant (EDITION=desktop|leger|server)
+	@bash scripts/build-in-docker.sh --edition "$(EDITION)" --version "$(VERSION)"
+
 
 # ============================================================
 # Tests
 # ============================================================
 test: ## Lancer les tests automatisés
 	@echo "$(GREEN)[TérangaOS]$(NC) Lancement des tests..."
-	@bash scripts/test.sh
+	@python3 -m unittest discover -s tests -v
 
 test-qemu: ## Tester l'ISO dans QEMU (nécessite qemu-system-x86_64)
 	@echo "$(GREEN)[TérangaOS]$(NC) Lancement de l'ISO dans QEMU..."
@@ -98,3 +98,6 @@ version: ## Afficher la version
 	@echo "TérangaOS v$(VERSION)"
 
 .DEFAULT_GOAL := help
+
+test-system: ## Contrôler une machine TérangaOS déjà installée
+	@bash scripts/test.sh

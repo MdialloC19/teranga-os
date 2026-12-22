@@ -1,17 +1,23 @@
 #!/bin/bash
 # ============================================================
-# TérangaOS — KDE Plasma 6 Configuration Hook
+# TérangaOS — KDE Plasma 5.27 Configuration Hook
 # Configures KDE desktop to resemble Windows 11 (desktop edition)
 # Creates a familiar Windows 11-style interface
 # ============================================================
 
 set -e
 
-echo "→ Configuring KDE Plasma 6 for Windows 11-style interface..."
+echo "→ Configuring KDE Plasma 5.27 for Windows 11-style interface..."
 
-# Create default KDE directories
-mkdir -p /etc/skel/.config/plasma-workspace/env/
-mkdir -p /etc/skel/.local/share/kservices5/
+mkdir -p /etc/skel/.config/plasma-workspace/env /etc/skel/.local/share/kservices5
+
+# French keyboard layout by default; users can change it from System Settings.
+cat > /etc/skel/.config/kxkbrc << 'KXKBR'
+[Layout]
+DisplayNames=fr
+LayoutList=fr
+Use=true
+KXKBR
 
 # --- 1. KDE Plasma Panel Configuration (BOTTOM PANEL, Windows 11 style) ---
 cat > /etc/skel/.config/plasma-org.kde.plasma.desktop-appletsrc << 'PLASMA'
@@ -95,6 +101,12 @@ panelVisibility=2
 immutability=1
 PLASMA
 
+# Also provide the same profile through XDG defaults. This covers live users
+# created by live-config as well as users created later by the installer.
+mkdir -p /etc/xdg
+cp /etc/skel/.config/plasma-org.kde.plasma.desktop-appletsrc \
+  /etc/xdg/plasma-org.kde.plasma.desktop-appletsrc
+
 echo "✓ Panel configured (bottom, Windows 11 style)"
 
 # --- 2. Global KDE Configuration (Colors, Fonts, Theme) ---
@@ -157,7 +169,7 @@ toolBarFont=Inter,11,-1,5,50,0,0,0,0,0
 widgetStyle=Breeze
 
 [Icons]
-Theme=Fluent
+Theme=Papirus
 
 [KDE]
 AnimationDurationFactor=1
@@ -293,6 +305,7 @@ cat > /usr/lib/firefox-esr/distribution/policies.json << 'FIREFOX'
     "DisableFirefoxStudies": true,
     "DisablePocket": true,
     "OfferToSaveLogins": false,
+    "OfferToSavePasswords": false,
     "DisplayBookmarksToolbar": "newtab"
   }
 }
@@ -357,17 +370,15 @@ SHORTCUTS
 
 echo "✓ Keyboard shortcuts configured (Windows-compatible)"
 
-# --- 8. Set wallpaper path ---
+# --- 8. Set wallpaper path (already installed via includes.chroot) ---
 mkdir -p /usr/share/backgrounds/terangaos/
-if [ -f /root/terangaos/assets/branding/wallpapers/dakar-sunset.png ]; then
-  cp /root/terangaos/assets/branding/wallpapers/dakar-sunset.png \
-     /usr/share/backgrounds/terangaos/dakar-sunset.png
+if [ -f /usr/share/backgrounds/terangaos/dakar-sunset.png ]; then
   chmod 644 /usr/share/backgrounds/terangaos/dakar-sunset.png
-  echo "✓ Wallpaper installed (dakar-sunset.png)"
+  echo "✓ Wallpaper verified (dakar-sunset.png)"
 fi
 
 echo ""
-echo "✓✓✓ KDE Plasma 6 Configuration Complete! ✓✓✓"
+echo "✓✓✓ KDE Plasma 5.27 Configuration Complete! ✓✓✓"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo "  🖥️  Bottom panel (Windows 11-style)"
 echo "  🪟 Buttons: Close, Minimize, Maximize (right)"
