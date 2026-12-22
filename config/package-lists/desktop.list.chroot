@@ -5,8 +5,6 @@ kwin-x11
 plasma-nm
 plasma-pa
 qml-module-org-kde-kitemmodels
-qml-module-org-kde-quickcontrols
-qml-module-org-kde-quickcontrols2
 xorg
 sddm
 sddm-theme-breeze
