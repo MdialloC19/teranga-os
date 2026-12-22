@@ -117,6 +117,7 @@ for edition in "${EDITIONS[@]}"; do
         --archive-areas "main contrib non-free non-free-firmware" --apt-recommends false
         --cache true --cache-packages true --cache-stages bootstrap
         --binary-images iso-hybrid --debian-installer live --debian-installer-gui true
+        --chroot-filesystem squashfs --chroot-squashfs-compression-type gzip
         --firmware-chroot false --firmware-binary false
         --debian-installer-preseedfile "${lb_dir}/config/includes.installer/preseed.cfg"
         --bootappend-live "boot=live components username=user locales=${lang} keyboard-layouts=${keyboard} timezone=${timezone} hostname=${hostname}"
