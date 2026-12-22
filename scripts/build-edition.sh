@@ -1,245 +1,147 @@
 #!/bin/bash
-# ============================================================
-# TérangaOS — Main build script
-# Reads config/editions.json and builds corresponding ISO
-#
-# Usage:
-#   sudo bash scripts/build-edition.sh --edition rpi
-#   sudo bash scripts/build-edition.sh --edition desktop
-#   sudo bash scripts/build-edition.sh --edition leger
-#   sudo bash scripts/build-edition.sh --edition server
-#   sudo bash scripts/build-edition.sh --all
-# ============================================================
-
+# One live-build pipeline for local builds and CI. See docs/INSTALLATION.md.
 set -euo pipefail
-
-CONFIG_JSON="./config/editions.json"
-BUILD_DIR="./build"
-OUTPUT_DIR="${BUILD_DIR}/output"
-LOG_DIR="${BUILD_DIR}/logs"
-
-# --- Colors ---
-GREEN='\033[0;32m'; YELLOW='\033[1;33m'; RED='\033[0;31m'
-BLUE='\033[0;34m'; BOLD='\033[1m'; NC='\033[0m'
-
-log_info()  { echo -e "${GREEN}[TérangaOS]${NC} $*"; }
-log_warn()  { echo -e "${YELLOW}[WARNING]${NC} $*"; }
-log_error() { echo -e "${RED}[ERROR]${NC} $*" >&2; }
-log_step()  { echo -e "\n${BLUE}${BOLD}══ $* ══${NC}\n"; }
-
-# ============================================================
-# Checks
-# ============================================================
-check_deps() {
-    local missing=0
-
-    for cmd in jq live-build debootstrap git; do
-        if ! command -v "$cmd" &>/dev/null; then
-            log_warn "Missing: $cmd"
-            missing=1
-        fi
+PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+CONFIG_JSON="${PROJECT_ROOT}/config/editions.json"
+EDITION=""
+VERSION="0.1.1-alpha"
+BUILD_ROOT="${PROJECT_ROOT}/build"
+OUTPUT_DIR=""
+PREPARE_ONLY=false
+BUILD_ALL=false
+usage() {
+    echo "Usage: $0 --edition desktop|leger|server [--version VERSION] [--build-root DIRECTORY] [--output-dir DIRECTORY] [--prepare-only]"
+    echo "       $0 --all [--prepare-only]"
+}
+fail() { echo "[ERROR] $*" >&2; exit 1; }
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --edition|-e|--version|--build-root|--output-dir)
+            [[ $# -ge 2 && -n "$2" ]] || fail "Missing value for $1"
+            case "$1" in
+                --edition|-e) EDITION="$2" ;;
+                --version) VERSION="$2" ;;
+                --build-root) BUILD_ROOT="$2" ;;
+                --output-dir) OUTPUT_DIR="$2" ;;
+            esac
+            shift 2 ;;
+        --prepare-only) PREPARE_ONLY=true; shift ;;
+        --all) BUILD_ALL=true; shift ;;
+        --help|-h) usage; exit 0 ;;
+        *) fail "Unknown argument: $1" ;;
+    esac
+done
+[[ "$VERSION" =~ ^[0-9][A-Za-z0-9.+~-]*$ ]] || fail "Invalid version"
+command -v jq >/dev/null || fail "Install jq first"
+[[ "$BUILD_ALL" == false || -z "$EDITION" ]] || fail "Use --all or --edition, not both"
+if [[ "$BUILD_ALL" == true ]]; then
+    EDITIONS=(desktop leger server)
+else
+    [[ -n "$EDITION" ]] || { usage; exit 1; }
+    EDITIONS=("$EDITION")
+fi
+for edition in "${EDITIONS[@]}"; do
+    case "$edition" in
+        desktop|leger|server) ;;
+        rpi) fail "RPi needs a board-specific image pipeline; it is not supported by this amd64 ISO builder." ;;
+        *) fail "Unsupported edition: $edition" ;;
+    esac
+done
+if [[ "$PREPARE_ONLY" == false ]]; then
+    [[ "$(uname -s)" == Linux && "$(uname -m)" == x86_64 ]] || fail "Build on amd64 Debian Linux (or the documented Docker builder)."
+    [[ $EUID -eq 0 ]] || fail "The live-build build must run as root. Configuration checks do not need root."
+    [[ -f /etc/os-release ]] || fail "Use the documented Debian builder"
+    distro=$(
+        # shellcheck source=/dev/null
+        . /etc/os-release
+        printf '%s:%s' "${ID:-}" "${VERSION_CODENAME:-}"
+    )
+    [[ "$distro" == debian:bookworm ]] || fail "Use Debian 12 amd64 or the documented container"
+    for cmd in lb debootstrap xorriso mcopy sha256sum cc flock; do
+        command -v "$cmd" >/dev/null || fail "Missing build command: $cmd (see docs/INSTALLATION.md)"
     done
-
-    if [ "$missing" -eq 1 ]; then
-        log_info "Installing dependencies..."
-        apt-get update -qq
-        apt-get install -y live-build debootstrap jq git
+fi
+mkdir -p "$BUILD_ROOT"
+BUILD_ROOT="$(cd "$BUILD_ROOT" && pwd)"
+OUTPUT_DIR="${OUTPUT_DIR:-${BUILD_ROOT}/output}"
+mkdir -p "$OUTPUT_DIR" "$OUTPUT_DIR/../logs"
+OUTPUT_DIR="$(cd "$OUTPUT_DIR" && pwd)"
+LOG_DIR="$(cd "$OUTPUT_DIR/../logs" && pwd)"
+for edition in "${EDITIONS[@]}"; do
+    config=$(jq -ce --arg edition "$edition" '.[] | select(.edition == $edition)' "$CONFIG_JSON")
+    arch=$(jq -r '.arch' <<< "$config")
+    codename=$(jq -r '.codename' <<< "$config")
+    lang=$(jq -r '.lang' <<< "$config")
+    keyboard=$(jq -r '.keyboard' <<< "$config")
+    timezone=$(jq -r '.timezone' <<< "$config")
+    hostname=$(jq -r '.hostname' <<< "$config")
+    [[ "$arch" == amd64 && "$codename" == bookworm ]] || fail "This pipeline supports bookworm/amd64 only"
+    lb_dir=$(mktemp -d "${BUILD_ROOT}/${edition}.XXXXXX")
+    cache_dir="${BUILD_ROOT}/cache/${codename}-${arch}"
+    mkdir -p "$cache_dir"
+    if [[ "$PREPARE_ONLY" == false ]]; then
+        exec 9>"$cache_dir/.build.lock"
+        flock -n 9 || fail "Another build is using $cache_dir"
     fi
-}
-
-check_root() {
-    if [[ $EUID -ne 0 ]]; then
-        log_error "This script must be run as root"
-        echo "Usage: sudo bash $0 --edition rpi"
-        exit 1
+    ln -s "$cache_dir" "$lb_dir/cache"
+    log_file="${LOG_DIR}/$(basename "$lb_dir").log"
+    output_name="terangaos-${VERSION}-${edition}-${arch}"
+    mkdir -p "$lb_dir/config/package-lists" "$lb_dir/config/hooks/live" \
+        "$lb_dir/config/includes.installer" "$lb_dir/config/includes.binary" "$lb_dir/auto"
+    cp "$PROJECT_ROOT/config/package-lists/base.list.chroot" "$lb_dir/config/package-lists/"
+    cp "$PROJECT_ROOT/config/package-lists/amd64.list.chroot" "$lb_dir/config/package-lists/"
+    cp "$PROJECT_ROOT/config/package-lists/${edition}.list.chroot" "$lb_dir/config/package-lists/"
+    cp "$PROJECT_ROOT/config/hooks/common/"*.hook.chroot "$lb_dir/config/hooks/live/"
+    case "$edition" in
+        desktop) cp "$PROJECT_ROOT/config/hooks/desktop/"*.hook.chroot "$lb_dir/config/hooks/live/" ;;
+        leger) cp "$PROJECT_ROOT/config/hooks/rpi/"*.hook.chroot "$lb_dir/config/hooks/live/" ;;
+    esac
+    chmod +x "$lb_dir/config/hooks/live/"*.hook.chroot
+    cp -R "$PROJECT_ROOT/config/includes.chroot" "$lb_dir/config/"
+    cp "$PROJECT_ROOT/config/preseed/common.preseed.cfg" "$lb_dir/config/includes.installer/preseed.cfg"
+    mkdir -p "$lb_dir/config/includes.chroot/usr/share/terangaos/branding"
+    cp "$PROJECT_ROOT/assets/branding/logo/logo.png" "$lb_dir/config/includes.chroot/usr/share/terangaos/branding/logo.png"
+    cp "$PROJECT_ROOT/assets/branding/wallpapers/dakar-sunset.png" "$lb_dir/config/includes.chroot/usr/share/terangaos/branding/wallpaper-default.png"
+    cp "$PROJECT_ROOT/docs/INSTALLATION.md" "$lb_dir/config/includes.binary/INSTALLATION.md"
+    mkdir -p "$lb_dir/config/includes.chroot/usr/share/doc/terangaos"
+    cp "$PROJECT_ROOT/docs/INSTALLATION.md" "$lb_dir/config/includes.chroot/usr/share/doc/terangaos/INSTALLATION.md"
+    jq -n --arg version "$VERSION" --arg edition "$edition" --arg arch "$arch" \
+        --arg revision "$(git -C "$PROJECT_ROOT" rev-parse HEAD 2>/dev/null || echo unknown)" \
+        --arg dirty "$(git -C "$PROJECT_ROOT" status --porcelain 2>/dev/null || echo unknown)" \
+        '{version:$version,edition:$edition,architecture:$arch,source_revision:$revision,source_dirty:($dirty != "")}'  \
+        > "$lb_dir/config/includes.chroot/usr/share/doc/terangaos/build.json"
+    options=(--mode debian --architecture "$arch" --distribution "$codename"
+        --archive-areas "main contrib non-free non-free-firmware" --apt-recommends false
+        --cache true --cache-packages true --cache-stages bootstrap
+        --binary-images iso-hybrid --debian-installer live --debian-installer-gui true
+        --firmware-chroot false --firmware-binary false
+        --debian-installer-preseedfile "${lb_dir}/config/includes.installer/preseed.cfg"
+        --bootappend-live "boot=live components username=user locales=${lang} keyboard-layouts=${keyboard} timezone=${timezone} hostname=${hostname}"
+        --iso-application TerangaOS --iso-publisher "TerangaOS Project" --memtest none
+        --security true --updates true)
+    {
+        printf '#!/bin/bash\nset -euo pipefail\nexec lb config noauto'
+        printf ' %q' "${options[@]}"
+        printf ' "$@"\n'
+    } > "$lb_dir/auto/config"
+    chmod +x "$lb_dir/auto/config"
+    echo "[TerangaOS] Prepared ${edition}: ${lb_dir}"
+    if [[ "$PREPARE_ONLY" == true ]]; then
+        continue
     fi
-}
-
-# ============================================================
-# Read JSON config of an edition
-# ============================================================
-get_edition_config() {
-    local edition="$1"
-    jq -c ".[] | select(.edition == \"${edition}\")" "$CONFIG_JSON"
-}
-
-get_field() {
-    local config="$1"
-    local field="$2"
-    echo "$config" | jq -r ".${field}"
-}
-
-# ============================================================
-# Build an edition
-# ============================================================
-build_edition() {
-    local edition="$1"
-    local config
-    config=$(get_edition_config "$edition")
-
-    if [ -z "$config" ]; then
-        log_error "Edition '$edition' not found in ${CONFIG_JSON}"
-        echo "Available editions: rpi, desktop, leger, server"
-        exit 1
+    mkdir -p "$lb_dir/config/includes.chroot/usr/bin"
+    cc -Wall -Wextra -Wpedantic -Werror -O2 -std=c11 -D_FORTIFY_SOURCE=2 -fstack-protector-strong \
+        -Wl,-z,relro,-z,now -o "$lb_dir/config/includes.chroot/usr/bin/teranga" \
+        "$PROJECT_ROOT/tools/teranga-cli/src/main.c"
+    (cd "$lb_dir"; lb config; lb build) 2>&1 | tee "$log_file"
+    iso="$lb_dir/live-image-${arch}.hybrid.iso"
+    [[ -s "$iso" ]] || fail "No new ISO produced; inspect $log_file"
+    cp "$iso" "$OUTPUT_DIR/${output_name}.iso"
+    (cd "$OUTPUT_DIR"; sha256sum "${output_name}.iso" > "${output_name}.sha256")
+    if [[ -f "$lb_dir/live-image-${arch}.packages" ]]; then
+        cp "$lb_dir/live-image-${arch}.packages" "$OUTPUT_DIR/${output_name}.packages"
     fi
-
-    # Read parameters
-    local name arch desktop theme icons font lang timezone keyboard hostname output_name
-    name=$(get_field "$config" "name")
-    arch=$(get_field "$config" "arch")
-    desktop=$(get_field "$config" "desktop")
-    theme=$(get_field "$config" "theme")
-    lang=$(get_field "$config" "lang")
-    timezone=$(get_field "$config" "timezone")
-    keyboard=$(get_field "$config" "keyboard")
-    hostname=$(get_field "$config" "hostname")
-    output_name=$(get_field "$config" "output_name")
-
-    log_step "Build: ${name}"
-    log_info "  Edition   : ${edition}"
-    log_info "  Arch      : ${arch}"
-    log_info "  Desktop   : ${desktop}"
-    log_info "  Theme     : ${theme}"
-    log_info "  Output    : ${output_name}.iso"
-
-    # Create folders
-    mkdir -p "${OUTPUT_DIR}" "${LOG_DIR}"
-    local log_file="${LOG_DIR}/${edition}-build.log"
-    local lb_dir="${BUILD_DIR}/lb-${edition}"
-
-    # Clean previous build
-    rm -rf "${lb_dir}"
-    mkdir -p "${lb_dir}"
-    cd "${lb_dir}"
-
-    # Configure live-build
-    lb config \
-        --architecture "${arch}" \
-        --distribution bookworm \
-        --archive-areas "main contrib non-free non-free-firmware" \
-        --apt-recommends false \
-        --binary-images iso-hybrid \
-        --bootappend-live "boot=live components locales=${lang} keyboard-layouts=${keyboard} timezone=${timezone} hostname=${hostname}" \
-        --memtest none \
-        2>&1 | tee -a "${log_file}"
-
-    # Copy hooks and package lists
-    cp -r ../../config/package-lists/base.list.chroot config/package-lists/
-    if [ "$desktop" != "none" ]; then
-        cp -r ../../config/package-lists/"${edition}".list.chroot \
-              config/package-lists/ 2>/dev/null || \
-        cp -r ../../config/package-lists/desktop.list.chroot \
-              config/package-lists/
-    fi
-
-    # Copy preseed configuration (edition-specific or fallback to desktop)
-    # Live-build expects preseed at config/preseed.cfg
-    if [ -f "../../config/preseed/${edition}.preseed.cfg" ]; then
-        cp "../../config/preseed/${edition}.preseed.cfg" config/preseed.cfg
-        log_info "Preseed: Using ${edition}.preseed.cfg"
-    else
-        cp ../../config/preseed/desktop.preseed.cfg config/preseed.cfg
-        log_info "Preseed: Using desktop.preseed.cfg (default)"
-    fi
-
-    # Copy hooks (organized structure: common + edition-specific)
-    mkdir -p config/hooks/live
-    
-    # Copy common hooks (security, branding - all editions)
-    cp ../../config/hooks/common/01-security-hardening.hook.chroot config/hooks/live/
-    cp ../../config/hooks/common/02-branding.hook.chroot config/hooks/live/
-    log_info "Common hooks: security hardening + branding"
-    
-    # Copy edition-specific theme hook
-    if [ "$edition" = "desktop" ]; then
-        cp ../../config/hooks/desktop/03-kde-windows-theme.hook.chroot config/hooks/live/
-        log_info "Theme hook: KDE Plasma (desktop edition)"
-    else
-        # RPi, Leger, Server use Xfce
-        cp ../../config/hooks/rpi/03-xfce-windows-theme.hook.chroot config/hooks/live/
-        log_info "Theme hook: Xfce lightweight (${edition} edition)"
-    fi
-
-    # Launch build
-    log_info "Starting build (may take 30-60 min)..."
-    lb build 2>&1 | tee -a "${log_file}"
-
-    # Copy ISO to output folder
-    if [ -f "live-image-${arch}.hybrid.iso" ]; then
-        cp "live-image-${arch}.hybrid.iso" \
-           "../../${OUTPUT_DIR}/${output_name}.iso"
-
-        # Generate SHA256 checksum
-        sha256sum "../../${OUTPUT_DIR}/${output_name}.iso" | \
-            awk '{print $1}' > "../../${OUTPUT_DIR}/${output_name}.sha256"
-
-        log_info "✓ ISO created: ${OUTPUT_DIR}/${output_name}.iso"
-        log_info "✓ SHA256  : ${OUTPUT_DIR}/${output_name}.sha256"
-    else
-        log_error "Build failed! Check logs: ${log_file}"
-        exit 1
-    fi
-
-    cd - > /dev/null
-}
-
-# ============================================================
-# MAIN
-# ============================================================
-main() {
-    local edition=""
-    local build_all=false
-
-    # Parse arguments
-    while [[ $# -gt 0 ]]; do
-        case "$1" in
-            -e|--edition)
-                edition="$2"
-                shift 2
-                ;;
-            --all)
-                build_all=true
-                shift
-                ;;
-            -h|--help)
-                echo "Usage: sudo bash $0 --edition <rpi|desktop|leger|server>"
-                echo "       sudo bash $0 --all"
-                exit 0
-                ;;
-            *)
-                log_error "Unknown argument: $1"
-                exit 1
-                ;;
-        esac
-    done
-
-    check_root
-    check_deps
-
-    echo ""
-    echo -e "${GREEN}${BOLD}"
-    echo "  ╔════════════════════════════════════════╗"
-    echo "  ║   🇸🇳  TérangaOS — Build ISO            ║"
-    echo "  ╚════════════════════════════════════════╝"
-    echo -e "${NC}"
-
-    if [ "$build_all" = true ]; then
-        log_info "Building all editions..."
-        local editions
-        mapfile -t editions < <(jq -r '.[].edition' "$CONFIG_JSON")
-        for ed in "${editions[@]}"; do
-            build_edition "$ed"
-        done
-    elif [ -n "$edition" ]; then
-        build_edition "$edition"
-    else
-        log_error "Specify an edition: --edition rpi|desktop|leger|server"
-        echo "       or --all for all editions"
-        exit 1
-    fi
-
-    log_info "Build complete! ISOs in: ${OUTPUT_DIR}/"
-    ls -lh "${OUTPUT_DIR}/"*.iso 2>/dev/null || true
-}
-
-main "$@"
+    echo "[TerangaOS] ISO: $OUTPUT_DIR/${output_name}.iso"
+    flock -u 9
+    exec 9>&-
+done

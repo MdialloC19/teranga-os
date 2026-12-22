@@ -8,25 +8,17 @@ set -e
 
 echo "[TérangaOS] Applying security hardening..."
 
-# --- 1. Enable UFW firewall (may fail in chroot — activates on first boot) ---
-if command -v ufw &> /dev/null; then
-    ufw default deny incoming 2>/dev/null || true
-    ufw default allow outgoing 2>/dev/null || true
-    ufw allow ssh 2>/dev/null || true
-    ufw --force enable 2>/dev/null || true
-    echo "[TérangaOS] ✓ UFW firewall configured"
-fi
-
-# --- 2. Enable AppArmor (skipped in chroot/container — applied on first boot) ---
-if command -v aa-enforce &> /dev/null && [ -d /sys/kernel/security/apparmor ]; then
-    aa-enforce /etc/apparmor.d/* 2>/dev/null || true
-    echo "[TérangaOS] ✓ AppArmor enabled in enforce mode"
-else
-    echo "[TérangaOS] ⚠ AppArmor skipped (no kernel support — will apply on first boot)"
-fi
+# Configure services offline: a build chroot must not change its host kernel.
+command -v ufw >/dev/null
+ufw default deny incoming
+ufw default allow outgoing
+sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf
+grep -qx 'ENABLED=yes' /etc/ufw/ufw.conf
+systemctl enable ufw.service
+systemctl enable apparmor.service
 
 # --- 3. Secure kernel parameters ---
-cat >> /etc/sysctl.d/99-terangaos-security.conf << 'SYSCTL'
+cat > /etc/sysctl.d/99-terangaos-security.conf << 'SYSCTL'
 # TérangaOS — Kernel hardening
 
 # Disable IP forwarding
@@ -49,8 +41,6 @@ net.ipv4.tcp_syncookies = 1
 net.ipv4.tcp_max_syn_backlog = 2048
 net.ipv4.tcp_synack_retries = 2
 
-# Disable unsigned kernel modules
-kernel.modules_disabled = 0
 
 # Restrict dmesg to root users
 kernel.dmesg_restrict = 1
@@ -89,7 +79,7 @@ cat > /etc/issue << 'BANNER'
   ╔═══════════════════════════════════════════════╗
   ║          🇸🇳  TérangaOS  🇸🇳                   ║
   ║  Sovereign system — Authorized access only ║
-  ║  All activity is monitored and logged ║
+  ║  Accès réservé aux utilisateurs autorisés ║
   ╚═══════════════════════════════════════════════╝
 
 BANNER
@@ -97,14 +87,19 @@ echo "[TérangaOS] ✓ Login banner configured"
 
 # --- 7. Configure automatic security updates ---
 cat > /etc/apt/apt.conf.d/50unattended-upgrades << 'AUTOUPDATE'
-Unattended-Upgrade::Allowed-Origins {
-    "${distro_id}:${distro_codename}-security";
+Unattended-Upgrade::Origins-Pattern {
+    "origin=Debian,codename=bookworm-security,label=Debian-Security";
 };
 Unattended-Upgrade::AutoFixInterruptedDpkg "true";
 Unattended-Upgrade::MinimalSteps "true";
-Unattended-Upgrade::Remove-Unused-Dependencies "true";
+Unattended-Upgrade::Remove-Unused-Dependencies "false";
 Unattended-Upgrade::Automatic-Reboot "false";
 AUTOUPDATE
+cat > /etc/apt/apt.conf.d/20auto-upgrades << 'AUTOENABLE'
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+AUTOENABLE
+systemctl enable unattended-upgrades.service apt-daily.timer apt-daily-upgrade.timer
 echo "[TérangaOS] ✓ Automatic security updates configured"
 
 echo "[TérangaOS] Security hardening complete ✓"

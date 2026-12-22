@@ -13,32 +13,6 @@ echo "→ Configuring Xfce4 for Windows 11-style interface (lightweight)..."
 mkdir -p /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml
 mkdir -p /etc/skel/.local/share/xfce4/
 
-# --- 0. DISABLE KEYRING PASSWORD PROMPT ON STARTUP ---
-# Create empty keyring to prevent unlock prompts
-mkdir -p /etc/skel/.local/share/keyrings
-
-# Create a default keyring with empty password (auto-unlocks)
-cat > /etc/skel/.local/share/keyrings/default.keyring << 'KEYRING_XML'
-<?xml version="1.0" encoding="UTF-8"?>
-<keyring>
-  <created>1000000000000000</created>
-  <modified>1000000000000000</modified>
-  <locked>false</locked>
-  <type>system</type>
-</keyring>
-KEYRING_XML
-
-chmod 600 /etc/skel/.local/share/keyrings/default.keyring
-
-# Disable keyring password prompt via environment variable
-mkdir -p /etc/skel/.config
-cat >> /etc/skel/.profile << 'EOF'
-# Disable GNOME Keyring password prompt
-export GNOME_KEYRING_CONTROL=
-EOF
-
-echo "✓ Keyring password prompt disabled"
-
 # --- 1. PANEL CONFIGURATION (Bottom taskbar, Windows-style) ---
 cat > /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml << 'XFCEPANEL'
 <?xml version="1.0" encoding="UTF-8"?>
@@ -107,7 +81,7 @@ cat > /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml << 'XFC
           <value type="string" value="xfce4-clipman-plugin"/>
           <value type="string" value="xfce4-pulseaudio-plugin"/>
           <value type="string" value="xfce4-netload-plugin"/>
-        </value>
+        </property>
         <property name="type" type="string" value="systray"/>
       </property>
 
@@ -141,13 +115,13 @@ cat > /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml << 'XFCET
   <!-- GTK Theme Settings -->
   <property name="Net" type="empty">
     <!-- Theme: Fluent Dark (Windows 11-like) -->
-    <property name="ThemeName" type="string" value="Fluent-Dark"/>
+    <property name="ThemeName" type="string" value="Adwaita-dark"/>
     
     <!-- Icons: Fluent (Windows-like icons) -->
-    <property name="IconThemeName" type="string" value="Fluent"/>
+    <property name="IconThemeName" type="string" value="Adwaita"/>
     
     <!-- Font: Inter for consistency -->
-    <property name="FontName" type="string" value="Inter 11"/>
+    <property name="FontName" type="string" value="DejaVu Sans 11"/>
     
     <!-- Cursor -->
     <property name="CursorThemeName" type="string" value="Adwaita"/>
@@ -170,7 +144,7 @@ cat > /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml << 'XFCET
 
   <!-- Color Scheme (Fluent Dark) -->
   <property name="Gtk" type="empty">
-    <property name="ColorScheme" type="string" value="Fluent-Dark"/>
+    <property name="ColorScheme" type="string" value="Adwaita-dark"/>
   </property>
 </channel>
 XFCETHEME
@@ -230,7 +204,7 @@ cat > /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml << 'XFCEWM'
     <property name="button-layout" type="string" value="C|HMX"/>
     
     <!-- Theme: Fluent (Windows 11-like) -->
-    <property name="theme" type="string" value="Fluent"/>
+    <property name="theme" type="string" value="Adwaita"/>
     
     <!-- Title font -->
     <property name="title-font" type="string" value="Inter Bold 11"/>
@@ -369,7 +343,7 @@ echo "━━━━━━━━━━━━━━━━━━━━━━━━�
 echo "  🖥️  Bottom panel (Windows taskbar-style)"
 echo "  🪟 Buttons: Close, Minimize, Maximize (right)"
 echo "  🎨 Theme: Fluent Dark (Windows 11 colors)"
-echo "  📝 Font: Inter 11pt"
+echo "  📝 Font: DejaVu Sans 11pt"
 echo "  🎯 Icons: Fluent theme"
 echo "  🖼️  Wallpaper: Dakar sunset"
 echo "  ⌨️  Shortcuts: Win+D (desktop), Win+L (lock)"

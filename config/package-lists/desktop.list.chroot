@@ -1,89 +1,44 @@
-# ============================================================
-# TérangaOS Desktop — KDE Plasma + Fluent theme packages
-# Windows 11-like interface for standard workstations
-# Base: Debian 12 Bookworm
-# ============================================================
-
-# --- KDE Plasma Desktop ---
-task-kde-desktop
+# Debian 12 supplies KDE Plasma 5.27. Keep one coherent desktop.
 kde-plasma-desktop
-kde-plasma-nm
-kde-plasma-pa
-kde-full
+plasma-workspace
+kwin-x11
+plasma-nm
+plasma-pa
+xorg
+sddm
+sddm-theme-breeze
+dbus-x11
+policykit-1
 konsole
 dolphin
 ark
 okular
 gwenview
-amarok
-ktorrent
-xfce4-clipman-plugin
-xfce4-pulseaudio-plugin
-xfce4-notifyd
-xfce4-settings
-
-# --- Display manager ---
-lightdm
-lightdm-gtk-greeter
-lightdm-gtk-greeter-settings
-
-# --- File manager ---
-thunar
-thunar-archive-plugin
-thunar-volman
-tumbler
-gvfs
-gvfs-backends
-
-# --- Themes and appearance ---
 breeze-gtk-theme
 breeze-icon-theme
 breeze-cursor-theme
 papirus-icon-theme
-lxappearance
-qt5ct
-dconf-editor
-
-# --- Office suite ---
 libreoffice
-libreoffice-gtk3
+libreoffice-plasma
 libreoffice-l10n-fr
-libreoffice-help-fr
-
-# --- Browser ---
 firefox-esr
 firefox-esr-l10n-fr
-
-# --- Email ---
 thunderbird
 thunderbird-l10n-fr
-
-# --- Multimedia ---
 vlc
-vlc-plugin-base
-
-# --- Graphical utilities ---
-filezilla
 keepassxc
-redshift
-flameshot
-mousepad
-ristretto
-parole
-galculator
-gnome-disk-utility
-gnome-keyring
-baobab
-file-roller
-evince
-
-# --- Graphical package management ---
 synaptic
 flatpak
-
-# --- Fonts ---
 fonts-noto
 fonts-noto-color-emoji
 fonts-liberation
 fonts-dejavu
 fonts-inter
+
+# Also available from the boot menu.
+debian-installer-launcher
+
+# Software rendering also supports VirtualBox without 3D acceleration.
+libgl1-mesa-dri
+libglx-mesa0
+xdg-utils

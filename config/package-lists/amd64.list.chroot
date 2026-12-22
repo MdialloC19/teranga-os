@@ -1,0 +1,3 @@
+# Architecture-specific boot packages, never shared with ARM images.
+linux-image-amd64
+grub-efi-amd64

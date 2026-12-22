@@ -253,8 +253,8 @@ void cmd_security(void)
     /* 1. Firewall */
     total++;
     char output[512];
-    if (run_command("ufw status 2>/dev/null | head -1", output, sizeof(output)) == 0 &&
-        strstr(output, "active") != NULL) {
+    if (run_command("LC_ALL=C ufw status 2>/dev/null | head -1", output, sizeof(output)) == 0 &&
+        strcmp(output, "Status: active") == 0) {
         printf("%s  Firewall UFW actif\n", OK_ICON);
         score++;
     } else {
@@ -350,38 +350,34 @@ void cmd_security(void)
 }
 
 /* --- teranga update --- */
-void cmd_update(void)
+int cmd_update(void)
 {
     if (geteuid() != 0) {
-        printf(COLOR_RED "  Erreur : cette commande nécessite les droits root\n" COLOR_RESET);
-        printf("  Usage : sudo teranga update\n\n");
-        return;
+        fprintf(stderr, "Erreur : cette commande nécessite les droits root\n");
+        return 1;
     }
-    
-    printf("\n");
-    printf(COLOR_BOLD "  🔄 Mise à jour TérangaOS\n" COLOR_RESET);
-    printf("  ───────────────────────\n\n");
-    
-    printf("  [1/3] Mise à jour des dépôts...\n");
-    system("apt update -qq");
-    
-    printf("  [2/3] Installation des mises à jour...\n");
-    system("apt upgrade -y -qq");
-    
-    printf("  [3/3] Nettoyage...\n");
-    system("apt autoremove -y -qq");
-    
-    printf("\n%s  Système mis à jour avec succès !\n\n", OK_ICON);
+    puts("[1/2] Mise à jour des dépôts...");
+    if (system("apt-get update -qq") != 0) {
+        fprintf(stderr, "Échec de la mise à jour des dépôts. Installation annulée.\n");
+        return 1;
+    }
+    puts("[2/2] Installation des mises à jour...");
+    if (system("apt-get upgrade -y -qq") != 0) {
+        fprintf(stderr, "Échec de l'installation des mises à jour.\n");
+        return 1;
+    }
+    puts("Système mis à jour avec succès !");
+    return 0;
 }
 
 /* --- teranga reboot --- */
-void cmd_reboot(void)
+int cmd_reboot(void)
 {
     /* 1. Vérifier les droits root */
     if (geteuid() != 0) {
         printf(COLOR_RED "  Erreur : cette commande nécessite les droits root\n" COLOR_RESET);
         printf("  Usage : sudo teranga reboot\n\n");
-        return;
+        return 1;
     }
 
     printf("\n");
@@ -398,7 +394,7 @@ void cmd_reboot(void)
     if (fgets(reponse, sizeof(reponse), stdin) == NULL ||
         (reponse[0] != 'o' && reponse[0] != 'O')) {
         printf("\n%s  Redémarrage annulé.\n\n", WARN_ICON);
-        return;
+        return 0;
     }
 
     /* 3. Délai de 3 secondes avec compte à rebours */
@@ -411,7 +407,11 @@ void cmd_reboot(void)
     printf("  Redémarrage en cours...          \n\n");
 
     /* 4. Redémarrer */
-    system("reboot");
+    if (system("reboot") != 0) {
+        fprintf(stderr, "Échec de la demande de redémarrage.\n");
+        return 1;
+    }
+    return 0;
 }
 
 /* --- teranga help --- */
@@ -459,9 +459,9 @@ int main(int argc, char *argv[])
     else if (strcmp(command, "security") == 0)
         cmd_security();
     else if (strcmp(command, "update") == 0)
-        cmd_update();
+        return cmd_update();
     else if (strcmp(command, "reboot") == 0)
-        cmd_reboot();
+        return cmd_reboot();
     else if (strcmp(command, "help") == 0 || strcmp(command, "--help") == 0 || strcmp(command, "-h") == 0)
         cmd_help();
     else {

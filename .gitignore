@@ -50,6 +50,7 @@ teranga_os_interface_windows.md
 .env
 task.md
 # Docs locaux (non versionnés — à décider au cas par cas)
-/docs/
+
 # Scripts admin (tokens, one-shot)
 scripts/create-issues.sh
+__pycache__/

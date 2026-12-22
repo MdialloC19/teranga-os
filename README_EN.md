@@ -1,3 +1,5 @@
+> **Installation et sécurité — nouveau pipeline 0.1.1-alpha** : lire le [guide d'installation](docs/INSTALLATION.md). Session live : **user / live**. Le système installé demande vos propres identifiants. Les anciennes ISO ne sont pas corrigées automatiquement. Desktop utilise KDE Plasma **5.27** sur Debian 12 ; une validation VM de la nouvelle image est requise avant publication.
+
 <p align="center">
   <img src="assets/branding/logo/logo.png" alt="TérangaOS Logo" width="200">
 </p>
@@ -12,7 +14,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-blue.svg" alt="License: GPL v3"></a>
   <a href="#"><img src="https://img.shields.io/badge/Base-Debian%2012-red.svg" alt="Base: Debian 12"></a>
-  <a href="#"><img src="https://img.shields.io/badge/Desktop-KDE%20Plasma%206-blue.svg" alt="Desktop: KDE Plasma 6"></a>
+  <a href="#"><img src="https://img.shields.io/badge/Desktop-KDE%20Plasma%205.27-blue.svg" alt="Desktop: KDE Plasma 5.27"></a>
   <a href="#"><img src="https://img.shields.io/badge/Status-Alpha-orange.svg" alt="Status: Alpha"></a>
   <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-Welcome-brightgreen.svg" alt="PRs Welcome"></a>
   <a href="https://github.com/MdialloC19/teranga-os/actions"><img src="https://github.com/MdialloC19/teranga-os/actions/workflows/ci.yml/badge.svg" alt="CI/CD"></a>
@@ -56,13 +58,13 @@
 
 | Edition | Desktop | Memory | Architecture | Use Case |
 |---------|---------|--------|--------------|----------|
-| **Desktop** | KDE Plasma 6 | 2GB+ | x86_64 | Full-featured PC/Laptop |
+| **Desktop** | KDE Plasma 5.27 | 2GB+ | x86_64 | Full-featured PC/Laptop |
 | **RPi** | Xfce 4 | 512MB+ | ARM64 | Raspberry Pi 5 |
 | **Lightweight** | Xfce 4 | 512MB+ | x86_64 | Old hardware, low resources |
 | **Server** | None (CLI) | 256MB+ | x86_64 | Server, headless |
 
 **Which edition for you?**
-- 💻 **PC/Laptop**: Choose **Desktop** (KDE Plasma 6)
+- 💻 **PC/Laptop**: Choose **Desktop** (KDE Plasma 5.27)
 - 🥧 **Raspberry Pi 5**: Choose **RPi** (lightweight Xfce)
 - 🖥️ **Old PC**: Choose **Lightweight** (optimized Xfce)
 - 🖲️ **Server**: Choose **Server** (CLI only)
@@ -72,7 +74,7 @@
 ## Features
 
 ### 🖥️ Familiar Interface
-- **Desktop Edition**: KDE Plasma 6 with Windows 11-style theme (Fluent Dark)
+- **Desktop Edition**: KDE Plasma 5.27 with Windows 11-style theme (Fluent Dark)
 - **RPi/Lightweight Edition**: Xfce 4 with Windows 11-style theme (Fluent Dark)
 - Start menu, taskbar, window snapping — exactly like Windows
 - **No terminal required** for daily use

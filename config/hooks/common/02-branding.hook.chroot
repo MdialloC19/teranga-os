@@ -24,6 +24,7 @@ PRIVACY_POLICY_URL="https://teranga-os.org/privacy"
 OSRELEASE
 
 # --- 2. Terminal welcome message ---
+mkdir -p /etc/update-motd.d
 cat > /etc/update-motd.d/10-terangaos << 'MOTD'
 #!/bin/bash
 echo ""

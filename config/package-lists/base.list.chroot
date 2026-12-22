@@ -4,13 +4,11 @@
 # ============================================================
 
 # --- System ---
-linux-image-amd64
 firmware-linux-free
 firmware-linux-nonfree
 firmware-misc-nonfree
 
 # --- Boot ---
-grub-efi-amd64
 efibootmgr
 
 # --- Network ---
@@ -64,3 +62,15 @@ wireplumber
 # --- Languages ---
 locales-all
 hunspell-fr
+
+# Explicit live-session prerequisites (recommended packages are disabled).
+live-config
+live-config-systemd
+live-tools
+user-setup
+sudo
+unattended-upgrades
+
+# User sessions need PAM and a per-user D-Bus service.
+libpam-systemd
+dbus-user-session

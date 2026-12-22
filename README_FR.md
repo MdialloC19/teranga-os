@@ -1,3 +1,5 @@
+> **Installation et sécurité — nouveau pipeline 0.1.1-alpha** : lire le [guide d'installation](docs/INSTALLATION.md). Session live : **user / live**. Le système installé demande vos propres identifiants. Les anciennes ISO ne sont pas corrigées automatiquement. Desktop utilise KDE Plasma **5.27** sur Debian 12 ; une validation VM de la nouvelle image est requise avant publication.
+
 <p align="center">
   <img src="assets/branding/logo-banner.png" alt="TérangaOS Logo" width="600">
 </p>
@@ -72,7 +74,7 @@
 - **Element (Matrix)** — Messagerie chiffrée
 
 ### 🔒 Sécurité par défaut
-- **Chiffrement disque complet** (LUKS) obligatoire
+- **Chiffrement disque** (LUKS) à choisir pendant le partitionnement
 - **Contrôle d'accès obligatoire** (AppArmor, mode enforce)
 - **Pare-feu activé** par défaut (UFW)
 - **Mises à jour de sécurité automatiques**
