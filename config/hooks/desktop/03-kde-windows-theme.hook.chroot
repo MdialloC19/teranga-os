@@ -11,6 +11,14 @@ echo "→ Configuring KDE Plasma 5.27 for Windows 11-style interface..."
 
 mkdir -p /etc/skel/.config/plasma-workspace/env /etc/skel/.local/share/kservices5
 
+# French keyboard layout by default; users can change it from System Settings.
+cat > /etc/skel/.config/kxkbrc << 'KXKBR'
+[Layout]
+DisplayNames=fr
+LayoutList=fr
+Use=true
+KXKBR
+
 # --- 1. KDE Plasma Panel Configuration (BOTTOM PANEL, Windows 11 style) ---
 cat > /etc/skel/.config/plasma-org.kde.plasma.desktop-appletsrc << 'PLASMA'
 [Containments][1]
