@@ -133,7 +133,8 @@ plugin=org.kde.plasma.showdesktop
 
 [Containments][2][General]
 AppletOrder=1;2;3;4;5
-alignment=left
+# Centered taskbar layout, familiar to Windows 11 users.
+alignment=center
 background=Oxygen
 lengthMode=fit
 offset=0
