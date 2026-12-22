@@ -10,6 +10,35 @@ set -e
 echo "→ Configuring KDE Plasma 5.27 for Windows 11-style interface..."
 
 mkdir -p /etc/skel/.config/plasma-workspace/env /etc/skel/.local/share/kservices5
+mkdir -p /etc/skel/.local/share/color-schemes
+
+# Reusable TérangaOS color scheme for Plasma and KDE applications.
+cat > /etc/skel/.local/share/color-schemes/TerangaOS.colors << 'TERANGA_COLORS'
+[ColorEffects:Disabled]
+Color=56,56,56
+IntensityAmount=0
+
+[Colors:View]
+BackgroundNormal=30,30,46
+ForegroundNormal=228,228,231
+
+[Colors:Window]
+BackgroundNormal=36,36,52
+ForegroundNormal=240,240,245
+
+[Colors:Button]
+BackgroundNormal=49,54,59
+ForegroundNormal=228,228,231
+
+[Colors:Selection]
+BackgroundNormal=0,133,119
+ForegroundNormal=255,255,255
+
+[General]
+Name=TerangaOS
+ColorScheme=TerangaOS
+TERANGA_COLORS
+chmod 644 /etc/skel/.local/share/color-schemes/TerangaOS.colors
 
 # Apply the TérangaOS wallpaper after Plasma has loaded its session profile.
 # This avoids Debian's first-run wallpaper taking precedence over the skeleton.
@@ -128,6 +157,7 @@ cat > /etc/skel/.config/kdeglobals << 'KDEGLOBALS'
 update_info=kxkb.upd:kxkb,kaccess.upd:Fonts_Courier10Pitch,kaccess.upd:Fonts_General,kdisplaymanager.upd:kdisplayrc,kcminput.upd:mouse-behavior,kcmfonts.upd:Fonts_Global,kcmfonts.upd:Fonts_Fix,kcmfonts.upd:Fonts_General,kcmfonts.upd:Fonts_Menu,kcmfonts.upd:Fonts_Toolbar,kcmfonts.upd:Fonts_Tasks,kcmfonts.upd:Fonts_WindowTitle,kcmfonts.upd:Fonts_SmallestReadable
 
 [ColorScheme]
+ColorScheme=TerangaOS
 BackgroundColor=30,30,46
 BackgroundContrast=0.1
 BackgroundIntensity=1
