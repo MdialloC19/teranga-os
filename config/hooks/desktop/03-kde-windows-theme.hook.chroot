@@ -11,6 +11,19 @@ echo "→ Configuring KDE Plasma 5.27 for Windows 11-style interface..."
 
 mkdir -p /etc/skel/.config/plasma-workspace/env /etc/skel/.local/share/kservices5
 
+# Apply the TérangaOS wallpaper after Plasma has loaded its session profile.
+# This avoids Debian's first-run wallpaper taking precedence over the skeleton.
+mkdir -p /etc/skel/.config/autostart-scripts
+cat > /etc/skel/.config/autostart-scripts/terangaos-wallpaper.sh << 'WALLPAPER'
+#!/bin/sh
+set -eu
+wallpaper=/usr/share/backgrounds/terangaos/dakar-sunset.png
+if command -v plasma-apply-wallpaperimage >/dev/null 2>&1 && [ -f "$wallpaper" ]; then
+  plasma-apply-wallpaperimage "$wallpaper" >/dev/null 2>&1 || true
+fi
+WALLPAPER
+chmod 755 /etc/skel/.config/autostart-scripts/terangaos-wallpaper.sh
+
 # French keyboard layout by default; users can change it from System Settings.
 cat > /etc/skel/.config/kxkbrc << 'KXKBR'
 [Layout]
@@ -118,6 +131,9 @@ update_info=kxkb.upd:kxkb,kaccess.upd:Fonts_Courier10Pitch,kaccess.upd:Fonts_Gen
 BackgroundColor=30,30,46
 BackgroundContrast=0.1
 BackgroundIntensity=1
+# TérangaOS palette: indigo night, Senegal green and gold accents.
+AccentColor=0,133,119
+ActiveTextColor=255,255,255
 DecorationColor=49,54,59
 DecorationHover=61,174,233
 DecorationFocus=0,120,212
