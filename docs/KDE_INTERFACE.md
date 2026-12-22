@@ -4,15 +4,22 @@ Ce document décrit le parcours de personnalisation de l’édition desktop, en 
 
 ## Parcours en neuf étapes
 
-1. **Socle** : démarrage ISO, clavier français, réseau NAT et installation.
-2. **Identité visuelle** : logo, fond sénégalais et couleurs TérangaOS.
-3. **Thème KDE** : couleurs, décoration des fenêtres, icônes et typographie.
-4. **Panneau** : panneau inférieur compact, zone système et horloge.
-5. **Menu Applications** : lanceur stable, favoris et catégories compréhensibles.
-6. **Ergonomie Windows-friendly** : raccourcis, boutons de fenêtre et affichage du bureau.
-7. **Profils organisationnels** : variantes école, administration, association et entreprise.
-8. **Validation VM** : vérifier ISO, SHA256, démarrage Live, réseau et installateur.
-9. **Livraison** : commit familial, pull request, revue et fusion dans `main`.
+- [x] **1. Socle** : démarrage ISO, clavier français, réseau NAT et installation.
+- [ ] **2. Identité visuelle** : logo, fond sénégalais et couleurs TérangaOS.
+- [ ] **3. Thème KDE** : couleurs, décoration des fenêtres, icônes et typographie.
+- [ ] **4. Panneau** : panneau inférieur compact, zone système et horloge.
+- [ ] **5. Menu Applications** : lanceur stable, favoris et catégories compréhensibles.
+- [ ] **6. Ergonomie Windows-friendly** : raccourcis, boutons de fenêtre et affichage du bureau.
+- [ ] **7. Profils organisationnels** : variantes école, administration, association et entreprise.
+- [x] **8. Validation VM initiale** : ISO, SHA256 et démarrage Live validés ; l’installation complète reste à finaliser.
+- [ ] **9. Livraison** : commit familial, pull request, revue et fusion dans `main`.
+
+## Politique des branches
+
+- `develop` est la branche de développement quotidienne.
+- Les familles de fonctionnalités sont commitées et testées sur `develop`.
+- `main` reçoit uniquement une version ISO validée par VM et prête à être publiée.
+- Le passage `develop` → `main` se fait par pull request de release.
 
 ## Règles de contribution
 
