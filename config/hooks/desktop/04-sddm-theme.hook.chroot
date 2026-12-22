@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+mkdir -p /etc/sddm.conf.d
+cat > /etc/sddm.conf.d/10-terangaos.conf << 'CONF'
+[Theme]
+Current=breeze
+CONF
+# live-config manages live autologin; installed users authenticate normally.

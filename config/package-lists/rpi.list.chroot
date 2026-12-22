@@ -5,6 +5,7 @@
 # ============================================================
 
 # --- Xfce Desktop (lightweight, smooth on RPi) ---
+task-xfce-desktop
 xfce4
 xfce4-goodies
 xfce4-terminal
@@ -57,6 +58,7 @@ atril
 galculator
 file-roller
 gnome-disk-utility
+gnome-keyring
 baobab
 synaptic
 gparted

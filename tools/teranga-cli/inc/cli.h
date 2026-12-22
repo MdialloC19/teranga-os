@@ -32,7 +32,7 @@
 #endif
 
 /* --- Constantes --- */
-#define TERANGA_VERSION   "0.1.0-alpha"
+#define TERANGA_VERSION   "0.1.1-alpha"
 #define TERANGA_CODENAME  "Dakar"
 #define TERANGA_WEBSITE   "https://teranga-os.org"
 #define TERANGA_REPO      "https://github.com/MdialloC19/teranga-os"
@@ -53,10 +53,10 @@
 void cmd_version(void);
 void cmd_status(void);
 void cmd_security(void);
-void cmd_update(void);
+int cmd_update(void);
 void cmd_info(void);
 void cmd_help(void);
-void cmd_reboot(void);
+int cmd_reboot(void);
 void print_banner(void);
 
 /* --- Prototypes utilitaires --- */
