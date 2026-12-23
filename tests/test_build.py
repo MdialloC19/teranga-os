@@ -63,7 +63,10 @@ class BuildConfigurationTests(unittest.TestCase):
             self.assertEqual(args[args.index("--firmware-chroot") + 1], "false")
             self.assertEqual(args[args.index("--firmware-binary") + 1], "false")
             self.assertIn("username=user", args[args.index("--bootappend-live") + 1])
-            self.assertTrue(Path(args[args.index("--debian-installer-preseedfile") + 1]).is_file())
+            preseed = Path(args[args.index("--debian-installer-preseedfile") + 1])
+            if not preseed.is_absolute():
+                preseed = next(self.build.glob("*/" + str(preseed)))
+            self.assertTrue(preseed.is_file())
 
     def test_installed_credentials_are_not_preseeded(self):
         forbidden = re.compile(r"^\s*d-i\s+passwd/(?:username|user-fullname|user-password(?:-again|-crypted)?|root-password(?:-again|-crypted)?)\s", re.M)

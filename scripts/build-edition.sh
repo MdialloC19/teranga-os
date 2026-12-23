@@ -119,7 +119,9 @@ for edition in "${EDITIONS[@]}"; do
         --binary-images iso-hybrid --debian-installer live --debian-installer-gui true
         --chroot-filesystem squashfs --chroot-squashfs-compression-type gzip
         --firmware-chroot false --firmware-binary false
-        --debian-installer-preseedfile "${lb_dir}/config/includes.installer/preseed.cfg"
+        # Use an in-tree path: embedding the host's /var/tmp path makes the
+        # installer look for a file that cannot exist inside the ISO.
+        --debian-installer-preseedfile "config/includes.installer/preseed.cfg"
         --bootappend-live "boot=live components username=user locales=${lang} keyboard-layouts=${keyboard} timezone=${timezone} hostname=${hostname}"
         --iso-application TerangaOS --iso-publisher "TerangaOS Project" --memtest none
         --security true --updates true)
