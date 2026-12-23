@@ -10,6 +10,11 @@ set -e
 echo "→ Configuring KDE Plasma 5.27 for Windows 11-style interface..."
 
 mkdir -p /etc/skel/.config/plasma-workspace/env /etc/skel/.local/share/kservices5
+if [ -d /usr/share/terangaos/themes/win11os ]; then
+  mkdir -p /usr/share/color-schemes /usr/share/aurorae/themes
+  cp -f /usr/share/terangaos/themes/win11os/color-schemes/*.colors /usr/share/color-schemes/
+  cp -R /usr/share/terangaos/themes/win11os/aurorae/. /usr/share/aurorae/themes/
+fi
 mkdir -p /etc/skel/.local/share/color-schemes
 
 # Reusable TérangaOS color scheme for Plasma and KDE applications.

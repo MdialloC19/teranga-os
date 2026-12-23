@@ -105,6 +105,10 @@ for edition in "${EDITIONS[@]}"; do
     # Keep the desktop wallpaper at the path consumed by the KDE/ XFCE hooks.
     mkdir -p "$lb_dir/config/includes.chroot/usr/share/backgrounds/terangaos"
     cp "$PROJECT_ROOT/assets/branding/wallpapers/dakar-sunset.png" "$lb_dir/config/includes.chroot/usr/share/backgrounds/terangaos/dakar-sunset.png"
+    # Upstream Win11OS-kde components are vendored with license metadata and
+    # installed by the KDE hook after TérangaOS-specific overrides are staged.
+    mkdir -p "$lb_dir/config/includes.chroot/usr/share/terangaos/themes/win11os"
+    cp -R "$PROJECT_ROOT/assets/themes/win11os/." "$lb_dir/config/includes.chroot/usr/share/terangaos/themes/win11os/"
     cp "$PROJECT_ROOT/docs/INSTALLATION.md" "$lb_dir/config/includes.binary/INSTALLATION.md"
     mkdir -p "$lb_dir/config/includes.chroot/usr/share/doc/terangaos"
     cp "$PROJECT_ROOT/docs/INSTALLATION.md" "$lb_dir/config/includes.chroot/usr/share/doc/terangaos/INSTALLATION.md"
