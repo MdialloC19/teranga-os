@@ -4,6 +4,9 @@ plasma-workspace
 kwin-x11
 plasma-nm
 plasma-pa
+plasma-widgets-addons
+kwin-addons
+kde-config-gtk-style
 qml-module-org-kde-kitemmodels
 xorg
 sddm
