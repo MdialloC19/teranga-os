@@ -178,6 +178,12 @@ ForegroundActive=255,255,255
 ForegroundInactive=142,143,147
 ForegroundLink=41,128,185
 ForegroundVisited=155,89,182
+
+[Icons]
+Theme=Papirus-Dark
+
+[KDE]
+widgetStyle=Breeze
 ForegroundNegative=218,68,83
 ForegroundNeutral=246,116,0
 ForegroundPositive=39,174,96
@@ -402,6 +408,9 @@ PreviousDesktop = Meta+Left
 Remove Workspace = 
 Reverse = 
 Show Desktop = Win+D
+Lock Session = Meta+L
+Run Command = Meta+R
+Open File Manager = Meta+E
 ShowDesktopGrid = 
 Suspend Compositing = Alt+Shift+F12
 Switch One Desktop Down = 
