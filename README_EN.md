@@ -74,7 +74,7 @@
 ## Features
 
 ### 🖥️ Familiar Interface
-- **Desktop Edition**: KDE Plasma 5.27 with Windows 11-style theme (Fluent Dark)
+- **Desktop Edition** runs KDE Plasma 5.27 with the [TérangaOS theme](docs/WIN11OS_INTEGRATION.md), a centered task group and Win11OS Dark colors.
 - **RPi/Lightweight Edition**: Xfce 4 with Windows 11-style theme (Fluent Dark)
 - Start menu, taskbar, window snapping — exactly like Windows
 - **No terminal required** for daily use

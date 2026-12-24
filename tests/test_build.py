@@ -87,6 +87,41 @@ class BuildConfigurationTests(unittest.TestCase):
         self.assertFalse(any("theme" in p.name for p in server_hooks))
         self.assertIn("openssh-server", self.packages("server"))
 
+    def test_desktop_stages_one_first_login_theme(self):
+        stage = self.stages["desktop"] / "config"
+        tree = stage / "includes.chroot"
+        hook = stage / "hooks/live/03-kde-windows-theme.hook.chroot"
+        subprocess.run(["bash", "-n", str(hook)], check=True)
+        settings = hook.read_text()
+        identifier, = re.findall(r"^LookAndFeelPackage=(.+)$", settings, re.M)
+        path = Path("usr/share/plasma/look-and-feel") / identifier
+        theme = tree / path
+        metadata = json.loads((theme / "metadata.json").read_text())
+        self.assertEqual(metadata["KPlugin"]["Id"], identifier)
+        self.assertIn("Plasma/LookAndFeel", metadata["KPlugin"]["ServiceTypes"])
+        self.assertIn("Containment=org.kde.plasma.folder", (theme / "contents/defaults").read_text())
+        layout = theme / "contents/layouts/org.kde.plasma.desktop-layout.js"
+        self.assertTrue(layout.is_file())
+        self.assertNotIn("plugin=org.kde.plasma.desktop\n", settings)
+        self.assertNotIn("[Containments]", settings)
+        self.assertNotIn("plasma-apply-wallpaperimage", settings)
+        self.assertNotIn("plasmashell --replace", settings)
+        self.assertFalse(list(tree.rglob("*-appletsrc")))
+        for edition in ("leger", "server"):
+            self.assertFalse((self.stages[edition] / "config/includes.chroot" / path).exists())
+        for image in ("wallpapers/TerangaDakar/contents/images/1024x1024.jpg",
+                      "terangaos/branding/start.jpg"):
+            self.assertTrue((tree / "usr/share" / image).read_bytes().startswith(b"\xff\xd8\xff"))
+        self.assertTrue({"qml-module-qt-labs-platform", "systemsettings", "plasma-desktop",
+                         "dolphin", "firefox-esr", "libreoffice", "thunderbird", "konsole"}
+                        <= self.packages("desktop"))
+
+    @unittest.skipUnless(shutil.which("node"), "Optional JavaScript layout test requires Node.js")
+    def test_panel_behavior_on_first_and_repeated_login(self):
+        themes = self.stages["desktop"] / "config/includes.chroot/usr/share/plasma/look-and-feel"
+        layout, = themes.glob("*/contents/layouts/org.kde.plasma.desktop-layout.js")
+        subprocess.run(["node", str(ROOT / "tests/plasma-layout.js"), str(layout)], check=True)
+
     def test_security_and_branding_hooks_are_actually_staged(self):
         for stage in self.stages.values():
             hooks = stage / "config/hooks/live"

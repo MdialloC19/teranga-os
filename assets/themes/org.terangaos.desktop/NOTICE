@@ -1,0 +1,12 @@
+TérangaOS, 2026-12-24. Adaptations for Debian Bookworm / Plasma 5.27.
+
+Panel layout adapted from Windows Modern by Jeysef, GPL-3.0
+https://github.com/Jeysef/KDE-Windows-Modern/blob/e211171add1422fee8b7c160a74742cad5197c93/plasma/layout-templates/org.kde.windowsmodern.panel/contents/layout.js
+Uses the native Plasma 5 widgets and local applications. No Plasma 6 plugins.
+
+Appearance defaults adapted from Win11OS-kde by yeyushengfan258, GPL-3.0
+https://github.com/yeyushengfan258/Win11OS-kde/blob/9f021c3e71da7baf59a0614ab858d53b1e455fd5/plasma/look-and-feel/com.github.yeyushengfan258.Win11OS-dark/contents/defaults
+Uses Breeze, Papirus, right-hand buttons and TérangaOS branding.
+
+License text in the source tree is in LICENSE at the project root.
+On Debian see /usr/share/common-licenses/GPL-3.

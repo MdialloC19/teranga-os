@@ -57,8 +57,8 @@
 ## ✨ Fonctionnalités
 
 ### 🖥️ Interface familière
-- Bureau **Xfce 4** avec thème style Windows 11 (Fluent Dark)
-- Menu Démarrer, barre des tâches, accrochage fenêtres — exactement comme Windows
+- L’édition **Desktop** utilise [KDE Plasma 5.27](docs/KDE_INTERFACE.md), un menu central et cinq applications épinglées.
+- L’édition légère conserve **Xfce 4** avec le thème Fluent Dark.
 - **Aucun terminal requis** pour l'utilisation quotidienne
 - Fonds d'écran du Sénégal et Afrique
 - Disponible en 8+ langues africaines

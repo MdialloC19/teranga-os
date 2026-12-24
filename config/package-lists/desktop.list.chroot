@@ -1,6 +1,8 @@
 # Debian 12 supplies KDE Plasma 5.27. Keep one coherent desktop.
 kde-plasma-desktop
+plasma-desktop
 plasma-workspace
+systemsettings
 kwin-x11
 plasma-nm
 plasma-pa
@@ -8,6 +10,10 @@ plasma-widgets-addons
 kwin-addons
 kde-config-gtk-style
 qml-module-org-kde-kitemmodels
+qml-module-org-kde-kirigami2
+qml-module-org-kde-kquickcontrols
+qml-module-qtquick-controls2
+qml-module-qt-labs-platform
 xorg
 sddm
 sddm-theme-breeze

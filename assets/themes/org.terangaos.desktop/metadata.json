@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Id": "org.terangaos.desktop",
+        "Name": "TérangaOS – Dakar",
+        "Description": "Bureau Plasma 5 avec barre des tâches centrée",
+        "Authors": [{"Name": "TérangaOS Project"}],
+        "License": "GPL-3.0",
+        "Version": "1.0",
+        "ServiceTypes": ["Plasma/LookAndFeel"]
+    },
+    "X-Plasma-MainScript": "defaults"
+}

@@ -1,0 +1,57 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Exercise the staged layout with a small Plasma scripting API test double.
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+const layout = new vm.Script(fs.readFileSync(process.argv[2], "utf8"));
+const panels = [];
+
+class Widget {
+    constructor(id) {
+        this.id = id;
+        this.settings = {};
+    }
+    writeConfig(name, value) {
+        this.settings[this.currentConfigGroup.join("/") + "/" + name] = value;
+    }
+}
+class Panel {
+    constructor() {
+        panels.push(this);
+        this.widgets = [];
+    }
+    addWidget(id) {
+        const widget = new Widget(id);
+        this.widgets.push(widget);
+        return widget;
+    }
+}
+const screens = [new Widget(), new Widget()];
+const session = {
+    Panel,
+    currentActivity: () => "fresh-activity",
+    desktopsForActivity: id => id === "fresh-activity" ? screens : [],
+    panels: () => panels,
+};
+layout.runInNewContext(session);
+assert.equal(panels.length, 1);
+const [panel] = panels;
+assert.equal(panel.location, "bottom");
+assert.equal(panel.height, 48);
+assert.deepEqual(panel.widgets.map(widget => widget.id),
+    ["panelspacer", "kickoff", "icontasks", "panelspacer", "systemtray", "digitalclock", "showdesktop"]
+        .map(name => "org.kde.plasma." + name));
+assert.deepEqual(Array.from(panel.widgets[2].settings["General/launchers"]), [
+    "applications:org.kde.dolphin.desktop", "applications:firefox-esr.desktop",
+    "applications:libreoffice-writer.desktop", "applications:thunderbird.desktop",
+    "applications:org.kde.konsole.desktop"
+]);
+for (const desktop of screens) {
+    assert.equal(desktop.wallpaperPlugin, "org.kde.image");
+    assert.match(desktop.settings["Wallpaper/org.kde.image/General/Image"], /TerangaDakar\/.*\.jpg$/);
+}
+panel.addWidget("user.widget");
+layout.runInNewContext(session);
+assert.equal(panels.length, 1);
+assert.equal(panel.widgets.length, 8);
+assert.equal(panel.widgets[7].id, "user.widget");
