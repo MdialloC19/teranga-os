@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Adapted 2026-12-24 from Jeysef/KDE-Windows-Modern, e211171add1422fee8b7c160a74742cad5197c93.
-// Plasma 5.27: use native widgets, the current activity and one primary panel.
+// Adapted 2026-12-25 from Jeysef/KDE-Windows-Modern, e211171add1422fee8b7c160a74742cad5197c93.
+// Plasma 6: use native widgets and one primary panel.
 var desktopsArray = desktopsForActivity(currentActivity());
 for (var i = 0; i < desktopsArray.length; ++i) {
     var desktop = desktopsArray[i];
@@ -15,6 +15,9 @@ if (panels().length === 0) {
     panel.location = "bottom";
     panel.height = 48;
     panel.alignment = "center";
+    panel.lengthMode = "fill";
+    panel.floating = false;
+    panel.opacity = "opaque";
     panel.hiding = "none";
 
     // Two expanding spacers center the group independently of the tray width.
@@ -49,13 +52,22 @@ if (panels().length === 0) {
     tasks.writeConfig("launchers", apps.map(function (id) { return "applications:" + id; }));
     tasks.writeConfig("showOnlyCurrentScreen", false);
     tasks.writeConfig("showOnlyCurrentDesktop", false);
+    tasks.writeConfig("showOnlyCurrentActivity", false);
+    tasks.writeConfig("groupingStrategy", 1);
     tasks.writeConfig("maxStripes", 1);
     panel.addWidget("org.kde.plasma.panelspacer");
 
-    panel.addWidget("org.kde.plasma.systemtray");
+    var tray = panel.addWidget("org.kde.plasma.systemtray");
+    tray.currentConfigGroup = ["General"];
+    tray.writeConfig("showAllItems", false);
     var clock = panel.addWidget("org.kde.plasma.digitalclock");
     clock.currentConfigGroup = ["Appearance"];
     clock.writeConfig("showDate", true);
     clock.writeConfig("use24hFormat", 1);
-    panel.addWidget("org.kde.plasma.showdesktop");
+    clock.writeConfig("dateDisplayFormat", 2);
+    clock.writeConfig("showSeconds", false);
+    clock.writeConfig("autoFontAndSize", true);
+    var showDesktop = panel.addWidget("org.kde.plasma.showdesktop");
+    showDesktop.currentConfigGroup = ["General"];
+    showDesktop.writeConfig("size", 6);
 }

@@ -38,6 +38,9 @@ assert.equal(panels.length, 1);
 const [panel] = panels;
 assert.equal(panel.location, "bottom");
 assert.equal(panel.height, 48);
+assert.equal(panel.lengthMode, "fill");
+assert.equal(panel.floating, false);
+assert.equal(panel.opacity, "opaque");
 assert.deepEqual(panel.widgets.map(widget => widget.id),
     ["org.kde.plasma.panelspacer", "org.kde.windowsmodern.startmenu", "org.kde.plasma.icontasks", "org.kde.plasma.panelspacer", "org.kde.plasma.systemtray", "org.kde.plasma.digitalclock", "org.kde.plasma.showdesktop"]);
 assert.deepEqual(Array.from(panel.widgets[2].settings["General/launchers"]), [
@@ -56,6 +59,13 @@ assert.equal(panel.widgets[1].settings["General/menuLayout"], 1);
 assert.equal(panel.widgets[1].settings["General/showRecentApps"], false);
 assert.equal(panel.widgets[1].settings["General/showRecentDocs"], false);
 assert.equal(panel.widgets[1].settings["General/favoritesPortedToKAstats"], false);
+assert.equal(panel.widgets[2].settings["General/groupingStrategy"], 1);
+assert.equal(panel.widgets[2].settings["General/showOnlyCurrentActivity"], false);
+assert.equal(panel.widgets[4].settings["General/showAllItems"], false);
+assert.equal(panel.widgets[5].settings["Appearance/dateDisplayFormat"], 2);
+assert.equal(panel.widgets[5].settings["Appearance/showSeconds"], false);
+assert.equal(panel.widgets[5].settings["Appearance/autoFontAndSize"], true);
+assert.equal(panel.widgets[6].settings["General/size"], 6);
 for (const desktop of screens) {
     assert.equal(desktop.wallpaperPlugin, "org.kde.image");
     assert.match(desktop.settings["Wallpaper/org.kde.image/General/Image"], /TerangaDakar\/.*\.jpg$/);

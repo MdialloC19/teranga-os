@@ -2,20 +2,20 @@
 Containment=org.kde.plasma.folder
 
 [kdeglobals][General]
-ColorScheme=Win11OSDark
+ColorScheme=WindowsModernDark
 
 [kdeglobals][Icons]
-Theme=Papirus-Dark
+Theme=windows-modern
 
 [kdeglobals][KDE]
-widgetStyle=Breeze
+widgetStyle=kvantum
 
 [plasmarc][Theme]
-name=breeze-dark
+name=Windows-modern-dark
 
 [kwinrc][org.kde.kdecoration2]
 library=org.kde.kwin.aurorae
-theme=__aurorae__svg__Win11OS-dark
+theme=__aurorae__svg__windows-modern-dark-aurorae
 ButtonsOnLeft=
 ButtonsOnRight=IAX
 

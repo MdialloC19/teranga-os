@@ -107,6 +107,10 @@ class BuildConfigurationTests(unittest.TestCase):
         self.assertNotIn("plasma-apply-wallpaperimage", settings)
         self.assertNotIn("plasmashell --replace", settings)
         self.assertFalse(list(tree.rglob("*-appletsrc")))
+        self.assertTrue((tree / "usr/share/plasma/desktoptheme/Windows-modern-dark/metadata.desktop").is_file())
+        self.assertTrue((tree / "usr/share/icons/windows-modern/index.theme").is_file())
+        self.assertTrue((tree / "usr/share/Kvantum/Windows-modern/Windows-modern.kvconfig").is_file())
+        self.assertTrue((tree / "usr/share/aurorae/themes/windows-modern-dark-aurorae/decoration.svg").is_file())
         for edition in ("leger", "server"):
             self.assertFalse((self.stages[edition] / "config/includes.chroot" / path).exists())
         for image in ("wallpapers/TerangaDakar/contents/images/1024x1024.jpg",
@@ -115,9 +119,12 @@ class BuildConfigurationTests(unittest.TestCase):
         sddm = (stage / "hooks/live/04-sddm-theme.hook.chroot").read_text()
         self.assertIn("background=/usr/share/backgrounds/terangaos/dakar-sunset.png", sddm)
         self.assertIn("logo=/usr/share/terangaos/branding/logo-icon.png", sddm)
+        start_menu = (tree / "usr/share/plasma/plasmoids/org.kde.windowsmodern.startmenu/contents/ui/main.qml").read_text()
+        self.assertIn("favoritesModel.favorites = Plasmoid.configuration.favoriteApps", start_menu)
         self.assertTrue({"qml6-module-qt-labs-platform", "qml6-module-qt5compat-graphicaleffects",
                          "qml6-module-org-kde-kirigami", "systemsettings", "plasma-desktop",
-                         "dolphin", "firefox-esr", "libreoffice", "thunderbird", "konsole"}
+                         "dolphin", "firefox-esr", "libreoffice", "thunderbird", "konsole",
+                         "qt6-style-kvantum"}
                         <= self.packages("desktop"))
         editions = json.loads((ROOT / "config/editions.json").read_text())
         bases = {item["edition"]: item["codename"] for item in editions}

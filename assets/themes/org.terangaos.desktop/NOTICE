@@ -2,11 +2,11 @@ TérangaOS, 2026-12-25. Adaptations for Debian Trixie / Plasma 6.
 
 Panel layout adapted from Windows Modern by Jeysef, GPL-3.0
 https://github.com/Jeysef/KDE-Windows-Modern/blob/e211171add1422fee8b7c160a74742cad5197c93/plasma/layout-templates/org.kde.windowsmodern.panel/contents/layout.js
-Uses the native Plasma widgets and local applications. See assets/third_party/org.kde.windowsmodern.startmenu for the upstream Windows Modern Start Menu applet and its license.
+Uses native Plasma widgets, the Windows Modern desktop theme, Windows-style icon theme, Aurorae decoration and Kvantum style. See assets/themes/windows-modern/ATTRIBUTION.md for upstream credits and licenses, and assets/third_party/org.kde.windowsmodern.startmenu for the Start Menu applet license.
 
-Appearance defaults adapted from Win11OS-kde by yeyushengfan258, GPL-3.0
+Appearance defaults were originally adapted from Win11OS-kde by yeyushengfan258, GPL-3.0
 https://github.com/yeyushengfan258/Win11OS-kde/blob/9f021c3e71da7baf59a0614ab858d53b1e455fd5/plasma/look-and-feel/com.github.yeyushengfan258.Win11OS-dark/contents/defaults
-Uses Breeze, Papirus, right-hand buttons and TérangaOS branding.
+TérangaOS retains its own branding, wallpaper and right-hand window controls.
 
 License text in the source tree is in LICENSE at the project root.
 On Debian see /usr/share/common-licenses/GPL-3.

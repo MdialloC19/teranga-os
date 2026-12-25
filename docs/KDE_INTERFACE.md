@@ -1,6 +1,6 @@
 # Interface KDE Plasma TérangaOS
 
-L’édition Desktop vise Debian 13 Trixie et Plasma 6 avec le [thème global TérangaOS](../assets/themes/org.terangaos.desktop). Le [menu Windows Modern](../assets/third_party/org.kde.windowsmodern.startmenu/UPSTREAM.md) est intégré depuis une révision amont identifiée. Le [détail des adaptations](WIN11OS_INTEGRATION.md) décrit les composants et leurs licences.
+L’édition Desktop vise Debian 13 Trixie et Plasma 6 avec le [thème global TérangaOS](../assets/themes/org.terangaos.desktop). La base visuelle reprend maintenant le thème Plasma, les icônes, les décorations et les contrôles Kvantum de Windows Modern, avec le logo et les fonds TérangaOS. Le [menu Windows Modern](../assets/third_party/org.kde.windowsmodern.startmenu/UPSTREAM.md) est intégré depuis une révision amont identifiée. Le [détail des adaptations](WIN11OS_INTEGRATION.md) décrit les composants et leurs licences.
 
 ## Diagnostic de l’ancien bureau
 
@@ -19,12 +19,12 @@ En cas d’écart, relever ces informations dans Konsole sans modifier le profil
 
 ```sh
 cat /usr/share/doc/terangaos/build.json
-kreadconfig5 --file kdeglobals --group KDE --key LookAndFeelPackage
+kreadconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage
 grep -E '^(plugin|launchers|Image|AppletOrder)=' ~/.config/plasma-org.kde.plasma.desktop-appletsrc
 journalctl -b --no-pager -o cat _COMM=plasmashell | grep -Ei 'not installed|not valid|failed to initialize layout|error loading'
 ```
 
-Le thème attendu est `org.terangaos.desktop`. Le bureau doit utiliser `org.kde.plasma.folder`, le lanceur doit être `org.kde.windowsmodern.startmenu`, et les cinq favoris doivent correspondre aux raccourcis de la barre. Le menu doit s’ouvrir sur la page Windows 11 avec la recherche, la grille épinglée et le pied de menu. Au premier démarrage, le plasmoid importe sa liste TérangaOS dans KActivities.
+Le thème attendu est `org.terangaos.desktop`, avec `Windows-modern-dark`, `windows-modern`, `WindowsModernDark` et `kvantum` actifs. Le bureau doit utiliser `org.kde.plasma.folder`, le lanceur doit être `org.kde.windowsmodern.startmenu`, et les cinq favoris doivent correspondre aux raccourcis de la barre. Le menu doit s’ouvrir sur la page Windows 11 avec la recherche, la grille épinglée et le pied de menu. Au premier démarrage, le plasmoid remplace les favoris par défaut par la liste TérangaOS dans KActivities.
 
 ## Suivi de la validation
 

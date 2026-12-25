@@ -4,7 +4,6 @@
 set -euo pipefail
 
 theme=/usr/share/plasma/look-and-feel/org.terangaos.desktop
-win11=/usr/share/terangaos/themes/win11os
 require_file() {
     if [[ ! -s "$1" ]]; then
         echo "Missing desktop component: $1" >&2
@@ -18,6 +17,11 @@ require_file /usr/share/plasma/plasmoids/org.kde.windowsmodern.startmenu/metadat
 require_file /usr/share/plasma/plasmoids/org.kde.windowsmodern.startmenu/contents/ui/Win11MenuRepresentation.qml
 require_file /usr/share/terangaos/branding/logo-icon.png
 require_file /usr/share/wallpapers/TerangaDakar/contents/images/1024x1024.jpg
+require_file /usr/share/plasma/desktoptheme/Windows-modern-dark/metadata.desktop
+require_file /usr/share/icons/windows-modern/index.theme
+require_file /usr/share/color-schemes/WindowsModernDark.colors
+require_file /usr/share/aurorae/themes/windows-modern-dark-aurorae/decoration.svg
+require_file /usr/share/Kvantum/Windows-modern/Windows-modern.kvconfig
 require_file /usr/share/plasma/wallpapers/org.kde.image/contents/ui/main.qml
 for widget in folder panelspacer kickoff icontasks taskmanager systemtray digitalclock showdesktop; do
     require_file "/usr/share/plasma/plasmoids/org.kde.plasma.$widget/metadata.json"
@@ -34,11 +38,7 @@ for dir in /etc/skel/.config /etc/xdg; do
     fi
 done
 
-mkdir -p /etc/skel/.config /usr/share/color-schemes /usr/share/aurorae/themes
-cp "$win11"/color-schemes/*.colors /usr/share/color-schemes/
-cp -R "$win11"/aurorae/. /usr/share/aurorae/themes/
-require_file /usr/share/aurorae/themes/Win11OS-dark/decoration.svg
-require_file /usr/share/color-schemes/Win11OSDark.colors
+mkdir -p /etc/skel/.config /etc/skel/.config/Kvantum
 
 # Plasma resolves this wallpaper package for additional activities, too.
 cat > /usr/share/wallpapers/TerangaDakar/metadata.json << 'WALLPAPER'
@@ -60,34 +60,39 @@ KXKBR
 # Seed actual colours as well as the scheme name. The theme chooser is not
 # invoked during first login, and the upstream .colors has its own [General].
 awk '/^\[/ { copy = /^\[(Colors:|ColorEffects:|WM\])/ } copy' \
-    /usr/share/color-schemes/Win11OSDark.colors > /etc/skel/.config/kdeglobals
+    /usr/share/color-schemes/WindowsModernDark.colors > /etc/skel/.config/kdeglobals
 cat >> /etc/skel/.config/kdeglobals << 'KDEGLOBALS'
 
 [General]
-ColorScheme=Win11OSDark
+ColorScheme=WindowsModernDark
 font=Inter,11,-1,5,50,0,0,0,0,0
 menuFont=Inter,11,-1,5,50,0,0,0,0,0
 smallestReadableFont=Inter,8,-1,5,50,0,0,0,0,0
 toolBarFont=Inter,11,-1,5,50,0,0,0,0,0
 
 [Icons]
-Theme=Papirus-Dark
+Theme=windows-modern
 
 [KDE]
 LookAndFeelPackage=org.terangaos.desktop
 SingleClick=false
-widgetStyle=Breeze
+widgetStyle=kvantum
 KDEGLOBALS
 
 cat > /etc/skel/.config/plasmarc << 'PLASMARC'
 [Theme]
-name=breeze-dark
+name=Windows-modern-dark
 PLASMARC
+
+cat > /etc/skel/.config/Kvantum/kvantum.kvconfig << 'KVANTUM'
+[General]
+theme=Windows-modern
+KVANTUM
 
 cat > /etc/skel/.config/kwinrc << 'KWIN'
 [org.kde.kdecoration2]
 library=org.kde.kwin.aurorae
-theme=__aurorae__svg__Win11OS-dark
+theme=__aurorae__svg__windows-modern-dark-aurorae
 ButtonsOnLeft=
 ButtonsOnRight=IAX
 

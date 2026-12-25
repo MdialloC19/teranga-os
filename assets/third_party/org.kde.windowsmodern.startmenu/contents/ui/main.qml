@@ -72,9 +72,11 @@ PlasmoidItem {
             favoritesModel.initForClient("org.kde.plasma.kicker.favorites.instance-" + Plasmoid.id)
 
             if (!Plasmoid.configuration.favoritesPortedToKAstats) {
-                if (favoritesModel.count < 1) {
-                    favoritesModel.portOldFavorites(Plasmoid.configuration.favoriteApps);
-                }
+                // KActivities may already contain Plasma's generic defaults
+                // in a fresh session. Replace those defaults with the
+                // distro's curated list on the first launch, then preserve
+                // any later edits made by the user.
+                favoritesModel.favorites = Plasmoid.configuration.favoriteApps;
                 Plasmoid.configuration.favoritesPortedToKAstats = true;
             }
         }

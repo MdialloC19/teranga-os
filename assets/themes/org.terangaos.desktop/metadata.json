@@ -2,7 +2,7 @@
     "KPlugin": {
         "Id": "org.terangaos.desktop",
         "Name": "TérangaOS – Dakar",
-        "Description": "Bureau Plasma 5 avec barre des tâches centrée",
+        "Description": "Bureau Plasma 6 TérangaOS inspiré de Windows 11",
         "Authors": [{"Name": "TérangaOS Project"}],
         "License": "GPL-3.0",
         "Version": "1.0",

@@ -112,8 +112,23 @@ for edition in "${EDITIONS[@]}"; do
     if [[ "$edition" == desktop ]]; then
         share="$lb_dir/config/includes.chroot/usr/share"
         mkdir -p "$share/terangaos/themes" "$share/plasma/look-and-feel" \
-            "$share/wallpapers/TerangaDakar/contents/images"
+            "$share/wallpapers/TerangaDakar/contents/images" \
+            "$share/plasma/desktoptheme" "$share/icons" "$share/Kvantum" \
+            "$share/color-schemes" "$share/aurorae/themes"
         cp -R "$PROJECT_ROOT/assets/themes/win11os" "$share/terangaos/themes/"
+        cp -R "$PROJECT_ROOT/assets/themes/windows-modern/plasma/desktoptheme/Windows-modern-dark" \
+            "$share/plasma/desktoptheme/"
+        cp -R "$PROJECT_ROOT/assets/themes/windows-modern/icons/windows-modern" "$share/icons/"
+        cp -R "$PROJECT_ROOT/assets/themes/windows-modern/Kvantum/Windows-modern" "$share/Kvantum/"
+        cp "$PROJECT_ROOT/assets/themes/windows-modern/color-schemes/WindowsModernDark.colors" \
+            "$share/color-schemes/"
+        cp -R "$PROJECT_ROOT/assets/themes/windows-modern/aurorae/windows-modern-dark-aurorae" \
+            "$share/aurorae/themes/"
+        mkdir -p "$lb_dir/config/includes.chroot/usr/share/doc/terangaos/windows-modern"
+        cp "$PROJECT_ROOT/assets/themes/windows-modern/ATTRIBUTION.md" \
+            "$PROJECT_ROOT/assets/themes/windows-modern/AUTHORS" \
+            "$PROJECT_ROOT/assets/themes/windows-modern/LICENSE" \
+            "$lb_dir/config/includes.chroot/usr/share/doc/terangaos/windows-modern/"
         cp -R "$PROJECT_ROOT/assets/themes/org.terangaos.desktop" "$share/plasma/look-and-feel/"
         mkdir -p "$share/plasma/plasmoids"
         cp -R "$PROJECT_ROOT/assets/third_party/org.kde.windowsmodern.startmenu" \
