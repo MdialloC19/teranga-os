@@ -60,11 +60,22 @@ if (panels().length === 0) {
     var tray = panel.addWidget("org.kde.plasma.systemtray");
     tray.currentConfigGroup = ["General"];
     tray.writeConfig("showAllItems", false);
+    // Keep the Windows 11 status cluster visible in the panel. Other tray
+    // items stay behind Plasma's overflow button, like the reference layout.
+    tray.writeConfig("shownItems", [
+        "org.kde.plasma.networkmanagement",
+        "org.kde.plasma.volume",
+        "org.kde.plasma.battery"
+    ]);
+    tray.writeConfig("iconSpacing", 2);
     var clock = panel.addWidget("org.kde.plasma.digitalclock");
     clock.currentConfigGroup = ["Appearance"];
     clock.writeConfig("showDate", true);
     clock.writeConfig("use24hFormat", 1);
+    clock.writeConfig("dateFormat", "shortDate");
     clock.writeConfig("dateDisplayFormat", 2);
+    clock.writeConfig("firstDayOfWeek", 1);
+    clock.writeConfig("showWeekNumbers", false);
     clock.writeConfig("showSeconds", false);
     clock.writeConfig("autoFontAndSize", true);
     var showDesktop = panel.addWidget("org.kde.plasma.showdesktop");

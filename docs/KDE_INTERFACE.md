@@ -26,6 +26,8 @@ journalctl -b --no-pager -o cat _COMM=plasmashell | grep -Ei 'not installed|not 
 
 Le thème attendu est `org.terangaos.desktop`, avec `Windows-modern-dark`, `windows-modern`, `WindowsModernDark` et `kvantum` actifs. Le bureau doit utiliser `org.kde.plasma.folder`, le lanceur doit être `org.kde.windowsmodern.startmenu`, et les cinq favoris doivent correspondre aux raccourcis de la barre. Le menu doit s’ouvrir sur la page Windows 11 avec la recherche, la grille épinglée et le pied de menu. Les identifiants sont fournis au système via `/etc/xdg/kicker-extra-favoritesrc`, puis normalisés en URI Plasma 6 `applications:<desktop-id>` avant leur import dans KActivities.
 
+La zone système met réseau, volume et batterie (si le matériel en fournit une) avant le menu de débordement. L’horloge affiche l’heure sur 24 heures puis la date localisée; le calendrier commence le lundi. Le calendrier Windows Modern amont et le panneau système unifié restent à intégrer quand la base Plasma sera compatible avec ces widgets.
+
 ## Suivi de la validation
 
 Le contrôle du bureau Live et celui d’une installation sur disque sont distincts. La [liste de validation](RELEASE_CHECKLIST.md) reste à compléter avant publication. Les profils organisationnels attendent la validation du bureau commun.
