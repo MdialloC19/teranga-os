@@ -19,11 +19,15 @@ if (panels().length === 0) {
 
     // Two expanding spacers center the group independently of the tray width.
     panel.addWidget("org.kde.plasma.panelspacer");
-    var start = panel.addWidget("org.kde.plasma.kickoff");
+    var start = panel.addWidget("org.kde.windowsmodern.startmenu");
     start.currentConfigGroup = ["Shortcuts"];
     start.writeConfig("global", "Alt+F1");
     start.currentConfigGroup = ["General"];
-    start.writeConfig("icon", "/usr/share/terangaos/branding/start.jpg");
+    // The Windows Modern applet keeps its symbolic icon and custom image in
+    // separate settings.  Point the image setting at the packaged TérangaOS
+    // mark so Plasma never falls back to the generic Start glyph.
+    start.writeConfig("useCustomButtonImage", true);
+    start.writeConfig("customButtonImage", "file:///usr/share/terangaos/branding/logo-icon.png");
     var apps = [
         "org.kde.dolphin.desktop",
         "firefox-esr.desktop",
@@ -31,7 +35,14 @@ if (panels().length === 0) {
         "thunderbird.desktop",
         "org.kde.konsole.desktop"
     ];
-    start.writeConfig("favorites", apps.concat(["systemsettings.desktop"]));
+    start.writeConfig("favoriteApps", apps);
+    start.writeConfig("favoriteSystemActions", ["logout", "reboot", "shutdown"]);
+    start.writeConfig("showRecentApps", false);
+    start.writeConfig("showRecentDocs", false);
+    start.writeConfig("menuLayout", 1);
+    // Let the upstream applet import this curated list into KActivities on
+    // first launch instead of seeding its generic Plasma defaults.
+    start.writeConfig("favoritesPortedToKAstats", false);
 
     var tasks = panel.addWidget("org.kde.plasma.icontasks");
     tasks.currentConfigGroup = ["General"];

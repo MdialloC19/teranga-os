@@ -1,6 +1,6 @@
 # Interface KDE Plasma TérangaOS
 
-L’édition Desktop utilise Plasma 5.27 et le [thème global TérangaOS](../assets/themes/org.terangaos.desktop). Le [détail des adaptations](WIN11OS_INTEGRATION.md) indique les versions des modèles Windows Modern et Win11OS-kde.
+L’édition Desktop vise Debian 13 Trixie et Plasma 6 avec le [thème global TérangaOS](../assets/themes/org.terangaos.desktop). Le [menu Windows Modern](../assets/third_party/org.kde.windowsmodern.startmenu/UPSTREAM.md) est intégré depuis une révision amont identifiée. Le [détail des adaptations](WIN11OS_INTEGRATION.md) décrit les composants et leurs licences.
 
 ## Diagnostic de l’ancien bureau
 
@@ -24,7 +24,7 @@ grep -E '^(plugin|launchers|Image|AppletOrder)=' ~/.config/plasma-org.kde.plasma
 journalctl -b --no-pager -o cat _COMM=plasmashell | grep -Ei 'not installed|not valid|failed to initialize layout|error loading'
 ```
 
-Le thème attendu est `org.terangaos.desktop`. Le bureau doit utiliser `org.kde.plasma.folder` et la liste `launchers` doit contenir Dolphin, Firefox ESR, Writer, Thunderbird et Konsole.
+Le thème attendu est `org.terangaos.desktop`. Le bureau doit utiliser `org.kde.plasma.folder`, le lanceur doit être `org.kde.windowsmodern.startmenu`, et les cinq favoris doivent correspondre aux raccourcis de la barre. Le menu doit s’ouvrir sur la page Windows 11 avec la recherche, la grille épinglée et le pied de menu. Au premier démarrage, le plasmoid importe sa liste TérangaOS dans KActivities.
 
 ## Suivi de la validation
 
@@ -43,3 +43,7 @@ Le contrôle du bureau Live et celui d’une installation sur disque sont distin
 - Tester chaque famille dans la VM avant le commit.
 - Ne jamais embarquer de mot de passe par défaut.
 - Conserver les assets sous `assets/branding/` et les hooks KDE sous `config/hooks/desktop/`.
+
+## Menu Démarrer Windows Modern
+
+Le dépôt amont documente Plasma 6 comme prérequis. TérangaOS livre donc l’applet Windows Modern dans l’édition Desktop Trixie et la configure avec une liste épinglée correspondant au panneau. Les autres éditions conservent leur base Bookworm.

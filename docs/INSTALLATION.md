@@ -34,7 +34,7 @@ La somme vérifie l'intégrité de la copie ; l'authenticité exige une source d
 1. Créez une nouvelle VM Linux / Debian 64 bits : 2 processeurs, 4 Go de RAM et disque virtuel dynamique de 40 Go.
 2. Attachez l'ISO au lecteur optique et utilisez le réseau NAT. Laissez les dossiers partagés désactivés pour le premier essai.
 3. Démarrez sur **Live system**. Si un écran de connexion apparaît, utilisez `user` / `live`.
-4. Desktop utilise KDE Plasma 5.27 fourni par Debian 12 ; Léger utilise Xfce. Un bureau différent signale une autre image ou un problème de build.
+4. Desktop utilise KDE Plasma 6 fourni par Debian 13 (Trixie) ; Léger utilise Xfce sur Debian 12. Un bureau différent signale une autre image ou un problème de build.
 5. Vérifiez le clavier français avant de saisir un mot de passe. Testez le navigateur, les applications et le son.
 6. Pour installer, redémarrez la VM sur l'ISO et choisissez **Graphical install** ou **Install**. Le libellé dépend du menu BIOS/UEFI de Debian.
 
@@ -74,9 +74,9 @@ Testez une mise à jour, redémarrez et confirmez que les réglages et fichiers 
 
 ## Construire depuis les sources
 
-Le pipeline ISO est actuellement limité à Debian 12 amd64 : Desktop, Léger et Server. La génération d'une image Raspberry Pi nécessite un pipeline de démarrage propre à la carte ; `--edition rpi` est refusé pour éviter de produire une ISO trompeuse.
+Le pipeline ISO produit Desktop avec Debian 13 (Trixie) et Plasma 6. Léger et Server restent sur Debian 12 (Bookworm). La génération d'une image Raspberry Pi nécessite un pipeline de démarrage propre à la carte ; `--edition rpi` est refusé pour éviter de produire une ISO trompeuse.
 
-Sur un hôte Debian 12 amd64 dédié :
+Sur un hôte Debian 13 amd64 dédié :
 
 ```bash
 sudo apt-get update
@@ -91,7 +91,7 @@ Depuis macOS avec Docker Desktop :
 make docker-build EDITION=desktop
 ```
 
-Le script `scripts/build-in-docker.sh` crée une image d'outils locale au premier lancement. Les lancements suivants la réutilisent. Le volume nommé `terangaos-build-bookworm-amd64` conserve les paquets téléchargés et le cache de base même après la suppression du conteneur. Ne supprimez pas ce volume pour une simple reprise. Pour mettre explicitement à jour l'image d'outils : `bash scripts/build-in-docker.sh --edition desktop --refresh-builder` ; cette opération télécharge à nouveau les outils.
+Le script `scripts/build-in-docker.sh` crée une image d'outils Debian 13 locale au premier lancement. Les lancements suivants la réutilisent. Le volume nommé `terangaos-build-trixie-amd64` conserve les paquets téléchargés et le cache de base même après la suppression du conteneur. Ne supprimez pas ce volume pour une simple reprise. Pour mettre explicitement à jour l'image d'outils : `bash scripts/build-in-docker.sh --edition desktop --refresh-builder` ; cette opération télécharge à nouveau les outils.
 
 Le dossier de travail du chroot reste dans ce volume Linux ; seuls les fichiers de sortie et les journaux sont écrits dans `build/` sur l'hôte. Cela évite les limitations de fichiers spéciaux des dossiers partagés macOS. Les sources sont montées en lecture seule. La construction nécessite un conteneur privilégié ; utilisez une copie de travail dédiée. Prévoyez au moins 30 Go libres pour la construction, en plus de la VM de test, et un accès aux dépôts Debian.
 

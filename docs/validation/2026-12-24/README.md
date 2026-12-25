@@ -14,6 +14,12 @@ Le menu Live s’affiche et le système démarre jusqu’au bureau Plasma. Le fo
 
 Le menu Kickoff s’ouvre et affiche ses catégories et actions système. Ses favoris visibles sont Konqueror, Configuration du système et Dolphin. La configuration souhaitée avec cinq applications épinglées n’est donc pas encore en place. Le menu reste le Kickoff standard de Plasma plutôt qu’un menu compact inspiré de Windows 11.
 
+### Cause identifiée et correction préparée
+
+Le script écrivait la liste dans `favorites`, mais Plasma 5.27 peut déjà avoir basculé Kickoff vers les favoris conservés par KActivities. Le marqueur `favoritesPortedToKAstats` n’était pas forcé à `false` lors de la création d’un profil neuf ; Kickoff reprenait alors sa liste par défaut persistée au lieu d’importer celle du thème. Le script force maintenant l’import initial et le test vérifie ce marqueur ainsi que les six entrées.
+
+Cette correction concerne les profils neufs. Elle ne remplace pas les favoris déjà enregistrés dans une session existante. Il faudra reconstruire l’ISO et vérifier le menu dans une nouvelle session Live pour confirmer le résultat visuel.
+
 Captures de la session :
 
 - `00-live-boot-menu.png` montre le menu de démarrage.
@@ -29,8 +35,8 @@ Le nouvel ISO fournit un thème global Plasma qui confie les identifiants de wid
 
 ## Travail restant pour se rapprocher de Windows 11
 
-1. Faire afficher dans les favoris du menu les applications choisies, avec une sélection cohérente entre menu et barre.
-2. Choisir et régler un menu compact qui présente un profil, une recherche, des favoris et l’alimentation dans une disposition proche de Windows 11.
+1. Reconstruire l’ISO, démarrer une session Live neuve et confirmer que les favoris importés correspondent aux raccourcis de la barre.
+2. Le menu Démarrer complet de KDE-Windows-Modern exige Plasma 6 ; étudier un port Plasma 5 ou planifier une migration séparément validée. Ne pas installer directement son plasmoid Plasma 6 dans l’image Bookworm.
 3. Vérifier que le logo de démarrage TérangaOS apparaît à gauche de la barre. Dans cette capture, l’icône visible est petite et son apparence devra être contrôlée à l’échelle réelle.
 4. Contrôler les fenêtres, leurs boutons et la décoration Aurorae, l’ouverture des applications, les menus contextuels, les notifications, le réseau, le volume, la disposition française et les raccourcis clavier.
 5. Régler la taille, l’espacement et les effets de la barre pour la rendre lisible sur différentes résolutions. Vérifier également l’affichage après reconnexion.

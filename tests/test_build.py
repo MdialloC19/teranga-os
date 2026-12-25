@@ -110,11 +110,24 @@ class BuildConfigurationTests(unittest.TestCase):
         for edition in ("leger", "server"):
             self.assertFalse((self.stages[edition] / "config/includes.chroot" / path).exists())
         for image in ("wallpapers/TerangaDakar/contents/images/1024x1024.jpg",
-                      "terangaos/branding/start.jpg"):
+                      "terangaos/branding/logo-icon.png"):
             self.assertTrue((tree / "usr/share" / image).read_bytes().startswith(b"\xff\xd8\xff"))
-        self.assertTrue({"qml-module-qt-labs-platform", "systemsettings", "plasma-desktop",
+        sddm = (stage / "hooks/live/04-sddm-theme.hook.chroot").read_text()
+        self.assertIn("background=/usr/share/backgrounds/terangaos/dakar-sunset.png", sddm)
+        self.assertIn("logo=/usr/share/terangaos/branding/logo-icon.png", sddm)
+        self.assertTrue({"qml6-module-qt-labs-platform", "qml6-module-qt5compat-graphicaleffects",
+                         "qml6-module-org-kde-kirigami", "systemsettings", "plasma-desktop",
                          "dolphin", "firefox-esr", "libreoffice", "thunderbird", "konsole"}
                         <= self.packages("desktop"))
+        editions = json.loads((ROOT / "config/editions.json").read_text())
+        bases = {item["edition"]: item["codename"] for item in editions}
+        self.assertEqual(bases["desktop"], "trixie")
+        self.assertEqual(bases["leger"], "bookworm")
+        self.assertEqual(bases["server"], "bookworm")
+        applet = (self.stages["desktop"] / "config/includes.chroot/usr/share/plasma/plasmoids"
+                  / "org.kde.windowsmodern.startmenu")
+        self.assertTrue((applet / "contents/ui/Win11MenuRepresentation.qml").is_file())
+        self.assertTrue((applet / "LICENSE").is_file())
 
     @unittest.skipUnless(shutil.which("node"), "Optional JavaScript layout test requires Node.js")
     def test_panel_behavior_on_first_and_repeated_login(self):
@@ -129,7 +142,8 @@ class BuildConfigurationTests(unittest.TestCase):
             self.assertTrue((hooks / "02-branding.hook.chroot").is_file())
             text = (hooks / "01-security-hardening.hook.chroot").read_text()
             self.assertNotIn("ufw allow ssh", text)
-            self.assertIn('"origin=Debian,codename=bookworm-security,label=Debian-Security"', text)
+            self.assertIn('. /etc/os-release', text)
+            self.assertIn('codename=${VERSION_CODENAME}-security', text)
             self.assertNotIn("Unattended-Upgrade::Allowed-Origins", text)
             self.assertIn("20auto-upgrades", text)
 

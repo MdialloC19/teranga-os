@@ -35,7 +35,7 @@ help: ## Afficher cette aide
 all: desktop leger server ## Construire toutes les éditions
 
 desktop: ## Construire TérangaOS Desktop (KDE Plasma)
-	@echo "$(GREEN)[TérangaOS]$(NC) Construction de l'édition Desktop (KDE Plasma 5.27)..."
+	@echo "$(GREEN)[TérangaOS]$(NC) Construction de l'édition Desktop (KDE Plasma 6 / Debian 13)..."
 	@bash scripts/build.sh desktop $(VERSION)
 
 leger: ## Construire TérangaOS Léger (Xfce)

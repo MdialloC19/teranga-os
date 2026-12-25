@@ -1,12 +1,12 @@
 # Building TérangaOS editions
 
-The supported ISO builder targets Debian 12 (Bookworm), amd64:
+The ISO builder uses a Debian 13 (Trixie) amd64 tool container. Desktop targets Trixie; the lightweight and server images remain on Bookworm:
 
 | Edition | Desktop | Installer |
 | --- | --- | --- |
-| desktop | KDE Plasma 5.27 | Debian Live Installer |
-| leger | Xfce | Debian Live Installer |
-| server | No desktop | Debian Live Installer from boot menu |
+| desktop | KDE Plasma 6 | Debian 13 (Trixie) Live Installer |
+| leger | Xfce | Debian 12 (Bookworm) Live Installer |
+| server | No desktop | Debian 12 (Bookworm) Live Installer from boot menu |
 
 RPi ISO generation is not supported by this pipeline. A board-specific kernel, firmware and boot image pipeline must be validated separately.
 

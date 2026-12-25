@@ -6,8 +6,8 @@ PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 EDITION=desktop
 VERSION=0.1.1-alpha
 REFRESH=false
-IMAGE=terangaos-builder:bookworm
-VOLUME=terangaos-build-bookworm-amd64
+IMAGE=terangaos-builder:trixie
+VOLUME=terangaos-build-trixie-amd64
 fail() { echo "[ERROR] $*" >&2; exit 1; }
 usage() {
     echo "Usage: $0 [--edition desktop|leger|server] [--version VERSION] [--refresh-builder]"

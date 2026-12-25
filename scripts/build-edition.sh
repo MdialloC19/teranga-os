@@ -56,7 +56,7 @@ if [[ "$PREPARE_ONLY" == false ]]; then
         . /etc/os-release
         printf '%s:%s' "${ID:-}" "${VERSION_CODENAME:-}"
     )
-    [[ "$distro" == debian:bookworm ]] || fail "Use Debian 12 amd64 or the documented container"
+    [[ "$distro" == debian:trixie ]] || fail "Use Debian 13 amd64 or the documented container"
     for cmd in lb debootstrap xorriso mcopy sha256sum cc flock; do
         command -v "$cmd" >/dev/null || fail "Missing build command: $cmd (see docs/INSTALLATION.md)"
     done
@@ -75,7 +75,11 @@ for edition in "${EDITIONS[@]}"; do
     keyboard=$(jq -r '.keyboard' <<< "$config")
     timezone=$(jq -r '.timezone' <<< "$config")
     hostname=$(jq -r '.hostname' <<< "$config")
-    [[ "$arch" == amd64 && "$codename" == bookworm ]] || fail "This pipeline supports bookworm/amd64 only"
+    [[ "$arch" == amd64 ]] || fail "This pipeline supports amd64 only"
+    case "$edition:$codename" in
+        desktop:trixie|leger:bookworm|server:bookworm) ;;
+        *) fail "Unsupported edition/base combination: $edition/$codename" ;;
+    esac
     lb_dir=$(mktemp -d "${BUILD_ROOT}/${edition}.XXXXXX")
     cache_dir="${BUILD_ROOT}/cache/${codename}-${arch}"
     mkdir -p "$cache_dir"
@@ -111,8 +115,11 @@ for edition in "${EDITIONS[@]}"; do
             "$share/wallpapers/TerangaDakar/contents/images"
         cp -R "$PROJECT_ROOT/assets/themes/win11os" "$share/terangaos/themes/"
         cp -R "$PROJECT_ROOT/assets/themes/org.terangaos.desktop" "$share/plasma/look-and-feel/"
-        # These two original assets are JPEGs, despite the historical .png suffix.
-        cp "$PROJECT_ROOT/assets/branding/logo/logo-icon.png" "$share/terangaos/branding/start.jpg"
+        mkdir -p "$share/plasma/plasmoids"
+        cp -R "$PROJECT_ROOT/assets/third_party/org.kde.windowsmodern.startmenu" \
+            "$share/plasma/plasmoids/"
+        # Preserve the source asset name used by the applet's custom-image setting.
+        cp "$PROJECT_ROOT/assets/branding/logo/logo-icon.png" "$share/terangaos/branding/logo-icon.png"
         cp "$PROJECT_ROOT/assets/branding/wallpapers/dakar-sunset.png" \
             "$share/wallpapers/TerangaDakar/contents/images/1024x1024.jpg"
     fi

@@ -39,13 +39,23 @@ const [panel] = panels;
 assert.equal(panel.location, "bottom");
 assert.equal(panel.height, 48);
 assert.deepEqual(panel.widgets.map(widget => widget.id),
-    ["panelspacer", "kickoff", "icontasks", "panelspacer", "systemtray", "digitalclock", "showdesktop"]
-        .map(name => "org.kde.plasma." + name));
+    ["org.kde.plasma.panelspacer", "org.kde.windowsmodern.startmenu", "org.kde.plasma.icontasks", "org.kde.plasma.panelspacer", "org.kde.plasma.systemtray", "org.kde.plasma.digitalclock", "org.kde.plasma.showdesktop"]);
 assert.deepEqual(Array.from(panel.widgets[2].settings["General/launchers"]), [
     "applications:org.kde.dolphin.desktop", "applications:firefox-esr.desktop",
     "applications:libreoffice-writer.desktop", "applications:thunderbird.desktop",
     "applications:org.kde.konsole.desktop"
 ]);
+assert.deepEqual(Array.from(panel.widgets[1].settings["General/favoriteApps"]), [
+    "org.kde.dolphin.desktop", "firefox-esr.desktop",
+    "libreoffice-writer.desktop", "thunderbird.desktop", "org.kde.konsole.desktop"
+]);
+assert.equal(panel.widgets[1].settings["General/useCustomButtonImage"], true);
+assert.equal(panel.widgets[1].settings["General/customButtonImage"],
+    "file:///usr/share/terangaos/branding/logo-icon.png");
+assert.equal(panel.widgets[1].settings["General/menuLayout"], 1);
+assert.equal(panel.widgets[1].settings["General/showRecentApps"], false);
+assert.equal(panel.widgets[1].settings["General/showRecentDocs"], false);
+assert.equal(panel.widgets[1].settings["General/favoritesPortedToKAstats"], false);
 for (const desktop of screens) {
     assert.equal(desktop.wallpaperPlugin, "org.kde.image");
     assert.match(desktop.settings["Wallpaper/org.kde.image/General/Image"], /TerangaDakar\/.*\.jpg$/);

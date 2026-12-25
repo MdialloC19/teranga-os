@@ -6,6 +6,9 @@
 
 set -e
 
+. /etc/os-release
+security_origin="origin=Debian,codename=${VERSION_CODENAME}-security,label=Debian-Security"
+
 echo "[TérangaOS] Applying security hardening..."
 
 # Configure services offline: a build chroot must not change its host kernel.
@@ -88,7 +91,7 @@ echo "[TérangaOS] ✓ Login banner configured"
 # --- 7. Configure automatic security updates ---
 cat > /etc/apt/apt.conf.d/50unattended-upgrades << 'AUTOUPDATE'
 Unattended-Upgrade::Origins-Pattern {
-    "origin=Debian,codename=bookworm-security,label=Debian-Security";
+    "$security_origin";
 };
 Unattended-Upgrade::AutoFixInterruptedDpkg "true";
 Unattended-Upgrade::MinimalSteps "true";

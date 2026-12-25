@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-3.0-only
-# Plasma 5.27 reads this global theme when it creates a new desktop.
+# Plasma 6 reads this global theme when it creates a new desktop.
 set -euo pipefail
 
 theme=/usr/share/plasma/look-and-feel/org.terangaos.desktop
@@ -14,7 +14,9 @@ require_file() {
 require_file "$theme/metadata.json"
 require_file "$theme/contents/defaults"
 require_file "$theme/contents/layouts/org.kde.plasma.desktop-layout.js"
-require_file /usr/share/terangaos/branding/start.jpg
+require_file /usr/share/plasma/plasmoids/org.kde.windowsmodern.startmenu/metadata.json
+require_file /usr/share/plasma/plasmoids/org.kde.windowsmodern.startmenu/contents/ui/Win11MenuRepresentation.qml
+require_file /usr/share/terangaos/branding/logo-icon.png
 require_file /usr/share/wallpapers/TerangaDakar/contents/images/1024x1024.jpg
 require_file /usr/share/plasma/wallpapers/org.kde.image/contents/ui/main.qml
 for widget in folder panelspacer kickoff icontasks taskmanager systemtray digitalclock showdesktop; do
@@ -23,7 +25,7 @@ done
 for app in org.kde.dolphin firefox-esr libreoffice-writer thunderbird org.kde.konsole systemsettings; do
     require_file "/usr/share/applications/$app.desktop"
 done
-require_file /usr/lib/x86_64-linux-gnu/qt5/qml/Qt/labs/platform/qmldir
+require_file /usr/lib/x86_64-linux-gnu/qt6/qml/Qt/labs/platform/qmldir
 # Existing containments bypass the first-login layout. Never ship cached IDs.
 for dir in /etc/skel/.config /etc/xdg; do
     if [[ -e "$dir/plasma-org.kde.plasma.desktop-appletsrc" ]]; then
@@ -195,4 +197,4 @@ cat > /etc/skel/.config/kglobalshortcutsrc << 'SHORTCUTS'
 _launch=Meta+R\tAlt+Space\tAlt+F2\tSearch,Alt+Space\tAlt+F2\tSearch,KRunner
 SHORTCUTS
 
-echo "TérangaOS Plasma 5.27 theme and panel prerequisites verified"
+echo "TérangaOS Plasma 6 theme and panel prerequisites verified"
