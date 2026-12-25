@@ -88,3 +88,19 @@ KDE’s system administration documentation specifies `/etc/xdg/kicker-extra-fav
 ### Remaining visual gap
 
 The calendar and right-side system tray are still the native Plasma 6.3.6 widgets with the Windows Modern theme. Upstream Windows Modern custom tray/icon-task widgets require Plasma 6.7+, and its custom clock requires Plasma 6.6+. This ISO therefore does not yet reproduce the Windows 11 calendar/Quick Settings flyout. The battery status also cannot be evaluated in this VirtualBox desktop VM because it does not expose a battery device. Resolve this through a compatible Plasma base or a TérangaOS port of those widgets, then verify the flyouts in a fresh VM.
+
+## Latest user-built ISO retest
+
+- ISO: `build/output/terangaos-0.1.1-alpha-desktop-amd64.iso` (built 2026-12-25 22:07 local time)
+- SHA-256: `788d9a5257045a37cdeb11405c8ac3d3310224fd5caa5cc29923d54ba93a41d2`
+- VM: `TerangaOS-UI-Validation-20261225-build2`, fresh diskless VirtualBox VM, 4096 MiB RAM, 2 CPUs, BIOS, VMSVGA, NAT, Live session only.
+- Boot and desktop: successful. The branded Dakar wallpaper, TérangaOS Start icon, pinned taskbar launchers, and stacked 24-hour clock/date appeared.
+- Start menu: opens, but its pinned grid is empty. Searching `firefox` returns Firefox ESR. The pin configuration remains unresolved and should be fixed before calling the interface ready for friends to test.
+- Calendar: opens and shows French weekday labels with Monday first. It remains the native Plasma 6.3.6 popup, with a square dark panel; it does not match the Windows Modern reference popup yet.
+- Hardware-dependent tray: the VM has no battery device, so battery display cannot be confirmed. No installation to disk was performed.
+
+### Latest ISO captures
+
+- `12-new-build-start-empty-pins.png`: the empty pinned grid on the fresh VM.
+- `12-new-build-start-search.png`: working Firefox ESR search result.
+- `13-new-build-desktop.png`: successful fresh Live desktop.
