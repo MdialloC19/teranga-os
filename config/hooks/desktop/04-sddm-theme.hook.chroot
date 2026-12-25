@@ -11,6 +11,6 @@ cat > /usr/share/sddm/themes/breeze/theme.conf.user << 'THEME'
 [General]
 type=image
 background=/usr/share/backgrounds/terangaos/dakar-sunset.png
-logo=/usr/share/terangaos/branding/logo-icon.png
+logo=/usr/share/terangaos/branding/avatar.png
 THEME
 # live-config manages live autologin; installed users authenticate normally.

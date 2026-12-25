@@ -38,7 +38,7 @@ if (panels().length === 0) {
         "thunderbird.desktop",
         "org.kde.konsole.desktop"
     ];
-    start.writeConfig("favoriteApps", apps);
+    start.writeConfig("favoriteApps", apps.map(function (id) { return "applications:" + id; }));
     start.writeConfig("favoriteSystemActions", ["logout", "reboot", "shutdown"]);
     start.writeConfig("showRecentApps", false);
     start.writeConfig("showRecentDocs", false);

@@ -118,9 +118,13 @@ class BuildConfigurationTests(unittest.TestCase):
             self.assertTrue((tree / "usr/share" / image).read_bytes().startswith(b"\xff\xd8\xff"))
         sddm = (stage / "hooks/live/04-sddm-theme.hook.chroot").read_text()
         self.assertIn("background=/usr/share/backgrounds/terangaos/dakar-sunset.png", sddm)
-        self.assertIn("logo=/usr/share/terangaos/branding/logo-icon.png", sddm)
+        self.assertIn("logo=/usr/share/terangaos/branding/avatar.png", sddm)
+        favorites = tree / "etc/xdg/kicker-extra-favoritesrc"
+        self.assertIn("IgnoreDefaults=true", favorites.read_text())
+        self.assertIn("Prepend=org.kde.dolphin.desktop;firefox-esr.desktop;libreoffice-writer.desktop;thunderbird.desktop;org.kde.konsole.desktop", favorites.read_text())
         start_menu = (tree / "usr/share/plasma/plasmoids/org.kde.windowsmodern.startmenu/contents/ui/main.qml").read_text()
-        self.assertIn("favoritesModel.favorites = Plasmoid.configuration.favoriteApps", start_menu)
+        self.assertIn("favoritesModel.favorites = Plasmoid.configuration.favoriteApps.map(activityFavoriteId)", start_menu)
+        self.assertIn('return id.endsWith(".desktop") ? "applications:" + id : id;', start_menu)
         self.assertTrue({"qml6-module-qt-labs-platform", "qml6-module-qt5compat-graphicaleffects",
                          "qml6-module-org-kde-kirigami", "systemsettings", "plasma-desktop",
                          "dolphin", "firefox-esr", "libreoffice", "thunderbird", "konsole",

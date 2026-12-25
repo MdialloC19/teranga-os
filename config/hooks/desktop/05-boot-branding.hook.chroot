@@ -1,0 +1,46 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -euo pipefail
+
+theme_dir=/usr/share/plymouth/themes/terangaos
+branding_dir=/usr/share/terangaos/branding
+
+for path in \
+    "$theme_dir/terangaos.plymouth" \
+    "$theme_dir/terangaos.script" \
+    "$branding_dir/avatar.png"; do
+    if [[ ! -s "$path" ]]; then
+        echo "Missing TérangaOS boot branding asset: $path" >&2
+        exit 1
+    fi
+done
+
+install -m 0644 "$branding_dir/avatar.png" "$theme_dir/terangaos-logo.png"
+
+# The script theme retains Plymouth's native progress and encrypted-volume UI.
+plymouth-set-default-theme terangaos
+
+mkdir -p /etc/default/grub.d
+cat > /etc/default/grub.d/50-terangaos-branding.cfg << 'GRUB'
+GRUB_CMDLINE_LINUX_DEFAULT="quiet splash"
+GRUB
+
+# The live user's full name comes from config/includes.chroot/etc/live/config.conf.d.
+# Give the same identity and avatar to new interactive desktop users.
+install -d -m 0755 /etc/skel/Desktop /etc/skel/.config
+install -m 0644 "$branding_dir/avatar.png" /etc/skel/.face.icon
+install -m 0644 /usr/share/terangaos/branding/terangaos-installer.desktop \
+    /usr/share/applications/terangaos-installer.desktop
+install -m 0644 /usr/share/terangaos/branding/terangaos-installer.desktop \
+    /etc/skel/Desktop/terangaos-installer.desktop
+
+if [[ -f /usr/share/applications/debian-installer-launcher.desktop ]]; then
+    if grep -q '^NoDisplay=' /usr/share/applications/debian-installer-launcher.desktop; then
+        sed -i 's/^NoDisplay=.*/NoDisplay=true/' \
+            /usr/share/applications/debian-installer-launcher.desktop
+    else
+        printf '\nNoDisplay=true\n' >> /usr/share/applications/debian-installer-launcher.desktop
+    fi
+fi
+
+echo "TérangaOS boot, user and installer branding configured"

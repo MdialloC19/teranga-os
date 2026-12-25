@@ -34,6 +34,15 @@ PlasmoidItem {
     property QtObject globalFavorites: rootModel.favoritesModel
     property QtObject systemFavorites: rootModel.systemFavoritesModel
 
+    function activityFavoriteId(id) {
+        // Plasma 6 stores application favorites as applications: URLs. Older
+        // Kicker configuration also accepts bare .desktop IDs, but KActivities
+        // can persist those as unresolved favorites and then show an empty grid.
+        if (typeof id !== "string" || id.length === 0 || id.indexOf(":") >= 0)
+            return id;
+        return id.endsWith(".desktop") ? "applications:" + id : id;
+    }
+
     Plasmoid.icon: Plasmoid.configuration.useCustomButtonImage
                    ? Plasmoid.configuration.customButtonImage
                    : Plasmoid.configuration.icon
@@ -76,7 +85,7 @@ PlasmoidItem {
                 // in a fresh session. Replace those defaults with the
                 // distro's curated list on the first launch, then preserve
                 // any later edits made by the user.
-                favoritesModel.favorites = Plasmoid.configuration.favoriteApps;
+                favoritesModel.favorites = Plasmoid.configuration.favoriteApps.map(activityFavoriteId);
                 Plasmoid.configuration.favoritesPortedToKAstats = true;
             }
         }
@@ -103,7 +112,7 @@ PlasmoidItem {
         target: Plasmoid.configuration
 
         function onFavoriteAppsChanged() {
-            globalFavorites.favorites = Plasmoid.configuration.favoriteApps;
+            globalFavorites.favorites = Plasmoid.configuration.favoriteApps.map(activityFavoriteId);
         }
 
         function onFavoriteSystemActionsChanged() {

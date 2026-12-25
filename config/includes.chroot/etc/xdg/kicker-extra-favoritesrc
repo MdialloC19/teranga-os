@@ -1,0 +1,3 @@
+[General]
+Prepend=org.kde.dolphin.desktop;firefox-esr.desktop;libreoffice-writer.desktop;thunderbird.desktop;org.kde.konsole.desktop
+IgnoreDefaults=true

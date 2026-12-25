@@ -49,8 +49,8 @@ assert.deepEqual(Array.from(panel.widgets[2].settings["General/launchers"]), [
     "applications:org.kde.konsole.desktop"
 ]);
 assert.deepEqual(Array.from(panel.widgets[1].settings["General/favoriteApps"]), [
-    "org.kde.dolphin.desktop", "firefox-esr.desktop",
-    "libreoffice-writer.desktop", "thunderbird.desktop", "org.kde.konsole.desktop"
+    "applications:org.kde.dolphin.desktop", "applications:firefox-esr.desktop",
+    "applications:libreoffice-writer.desktop", "applications:thunderbird.desktop", "applications:org.kde.konsole.desktop"
 ]);
 assert.equal(panel.widgets[1].settings["General/useCustomButtonImage"], true);
 assert.equal(panel.widgets[1].settings["General/customButtonImage"],

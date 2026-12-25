@@ -18,6 +18,8 @@ qml6-module-qt5compat-graphicaleffects
 xorg
 sddm
 sddm-theme-breeze
+plymouth
+plymouth-themes
 dbus-x11
 polkitd
 pkexec

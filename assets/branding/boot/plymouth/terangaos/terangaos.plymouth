@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=TérangaOS
+Description=TérangaOS branded startup screen
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/terangaos
+ScriptFile=/usr/share/plymouth/themes/terangaos/terangaos.script

@@ -24,7 +24,7 @@ grep -E '^(plugin|launchers|Image|AppletOrder)=' ~/.config/plasma-org.kde.plasma
 journalctl -b --no-pager -o cat _COMM=plasmashell | grep -Ei 'not installed|not valid|failed to initialize layout|error loading'
 ```
 
-Le thème attendu est `org.terangaos.desktop`, avec `Windows-modern-dark`, `windows-modern`, `WindowsModernDark` et `kvantum` actifs. Le bureau doit utiliser `org.kde.plasma.folder`, le lanceur doit être `org.kde.windowsmodern.startmenu`, et les cinq favoris doivent correspondre aux raccourcis de la barre. Le menu doit s’ouvrir sur la page Windows 11 avec la recherche, la grille épinglée et le pied de menu. Au premier démarrage, le plasmoid remplace les favoris par défaut par la liste TérangaOS dans KActivities.
+Le thème attendu est `org.terangaos.desktop`, avec `Windows-modern-dark`, `windows-modern`, `WindowsModernDark` et `kvantum` actifs. Le bureau doit utiliser `org.kde.plasma.folder`, le lanceur doit être `org.kde.windowsmodern.startmenu`, et les cinq favoris doivent correspondre aux raccourcis de la barre. Le menu doit s’ouvrir sur la page Windows 11 avec la recherche, la grille épinglée et le pied de menu. Les identifiants sont fournis au système via `/etc/xdg/kicker-extra-favoritesrc`, puis normalisés en URI Plasma 6 `applications:<desktop-id>` avant leur import dans KActivities.
 
 ## Suivi de la validation
 

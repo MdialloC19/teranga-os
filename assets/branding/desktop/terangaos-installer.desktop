@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Installer TérangaOS
+Name[fr]=Installer TérangaOS
+Comment=Installer TérangaOS sur ce PC
+Comment[fr]=Installer TérangaOS sur ce PC
+Exec=su-to-root -X -c /usr/sbin/debian-installer-launcher
+TryExec=/usr/sbin/debian-installer-launcher
+Icon=/usr/share/terangaos/branding/avatar.png
+Terminal=false
+StartupNotify=true
+Categories=System;

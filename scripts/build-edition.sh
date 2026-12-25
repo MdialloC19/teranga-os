@@ -105,12 +105,19 @@ for edition in "${EDITIONS[@]}"; do
     cp "$PROJECT_ROOT/config/preseed/common.preseed.cfg" "$lb_dir/config/includes.installer/preseed.cfg"
     mkdir -p "$lb_dir/config/includes.chroot/usr/share/terangaos/branding"
     cp "$PROJECT_ROOT/assets/branding/logo/logo.png" "$lb_dir/config/includes.chroot/usr/share/terangaos/branding/logo.png"
+    cp "$PROJECT_ROOT/assets/branding/logo/avatar.png" "$lb_dir/config/includes.chroot/usr/share/terangaos/branding/avatar.png"
+    install -D -m 0644 "$PROJECT_ROOT/assets/branding/desktop/terangaos-installer.desktop" \
+        "$lb_dir/config/includes.chroot/usr/share/terangaos/branding/terangaos-installer.desktop"
     cp "$PROJECT_ROOT/assets/branding/wallpapers/dakar-sunset.png" "$lb_dir/config/includes.chroot/usr/share/terangaos/branding/wallpaper-default.png"
     # Keep the desktop wallpaper at the path consumed by the KDE/ XFCE hooks.
     mkdir -p "$lb_dir/config/includes.chroot/usr/share/backgrounds/terangaos"
     cp "$PROJECT_ROOT/assets/branding/wallpapers/dakar-sunset.png" "$lb_dir/config/includes.chroot/usr/share/backgrounds/terangaos/dakar-sunset.png"
     if [[ "$edition" == desktop ]]; then
         share="$lb_dir/config/includes.chroot/usr/share"
+        cp -R "$PROJECT_ROOT/config/bootloaders" "$lb_dir/config/"
+        mkdir -p "$share/plymouth/themes/terangaos"
+        cp -R "$PROJECT_ROOT/assets/branding/boot/plymouth/terangaos/." \
+            "$share/plymouth/themes/terangaos/"
         mkdir -p "$share/terangaos/themes" "$share/plasma/look-and-feel" \
             "$share/wallpapers/TerangaDakar/contents/images" \
             "$share/plasma/desktoptheme" "$share/icons" "$share/Kvantum" \
@@ -155,7 +162,7 @@ for edition in "${EDITIONS[@]}"; do
         # Use an in-tree path: embedding the host's /var/tmp path makes the
         # installer look for a file that cannot exist inside the ISO.
         --debian-installer-preseedfile "config/includes.installer/preseed.cfg"
-        --bootappend-live "boot=live components username=user locales=${lang} keyboard-layouts=${keyboard} timezone=${timezone} hostname=${hostname}"
+        --bootappend-live "boot=live components username=user locales=${lang} keyboard-layouts=${keyboard} timezone=${timezone} hostname=${hostname} quiet splash"
         --iso-application TerangaOS --iso-publisher "TerangaOS Project" --memtest none
         --security true --updates true)
     {
