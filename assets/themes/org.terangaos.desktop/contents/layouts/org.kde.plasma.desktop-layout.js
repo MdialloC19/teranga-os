@@ -54,6 +54,9 @@ if (panels().length === 0) {
     tasks.writeConfig("showOnlyCurrentDesktop", false);
     tasks.writeConfig("showOnlyCurrentActivity", false);
     tasks.writeConfig("groupingStrategy", 1);
+    tasks.writeConfig("onlyGroupWhenFull", false);
+    tasks.writeConfig("groupPopups", true);
+    tasks.writeConfig("groupedTaskVisualization", 1);
     tasks.writeConfig("maxStripes", 1);
     panel.addWidget("org.kde.plasma.panelspacer");
 
